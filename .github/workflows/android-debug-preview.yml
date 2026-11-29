@@ -28,7 +28,7 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - name: Build web + sync Capacitor
         working-directory: dashboard
-        env: { VITE_API_URL: '${{ vars.APP_API_URL || ''https://queima-api.antonio-code.duckdns.org'' }}' }
+        env: { VITE_API_URL: '${{ vars.APP_API_URL }}' }
         run: bun install --frozen-lockfile && bun run native:sync
       - run: ./gradlew assembleDebug
         working-directory: dashboard/android

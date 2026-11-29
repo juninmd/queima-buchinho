@@ -44,6 +44,9 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 21 }
+      - name: Aviso se APP_API_URL não estiver definida
+        if: ${{ vars.APP_API_URL == '' }}
+        run: echo "::warning::Variável APP_API_URL vazia: o app pedirá a URL da API na primeira abertura."
       - name: Build web + sync Capacitor
         working-directory: dashboard
         env: { VITE_API_URL: '${{ vars.APP_API_URL }}' }

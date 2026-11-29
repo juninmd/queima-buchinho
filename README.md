@@ -303,3 +303,13 @@ MIT, conforme o campo `license` do [`package.json`](package.json). O repositóri
 
 Ao criar uma tag `v*` (ou publicar uma release), `.github/workflows/android-release.yml` gera o APK assinado e anexa à release.
 Segredos: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (opcional `ANDROID_KEY_PASSWORD`, `GOOGLE_SERVICES_JSON`). Variável de repo opcional `APP_API_URL` (URL da API embutida no app).
+
+### URL da API embutida no APK
+
+A URL da sua API não fica no código: os workflows `android.yml`, `android-debug-preview.yml` e `android-release.yml` leem a variável do GitHub `APP_API_URL` e a injetam no build como `VITE_API_URL`.
+
+1. No GitHub: **Settings → Secrets and variables → Actions → aba Variables → New repository variable**.
+2. Nome `APP_API_URL`, valor a URL https da API (ex.: `https://queima-api.seudominio.com`), sem barra final.
+3. Gere o APK de novo (tag `v*` ou **Run workflow**); o app já abre apontando para ela.
+
+Sem a variável, o app pergunta a URL na primeira abertura (em dev local use `VITE_API_URL` em `dashboard/.env`).

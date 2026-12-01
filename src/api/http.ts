@@ -2,8 +2,12 @@ import http from 'http';
 
 export const MAX_BODY_BYTES = 32 * 1024;
 
+/** PWA origin; local dev overrides with DASHBOARD_CORS_ORIGIN. Never `*` on a token API. */
+const CORS_ORIGIN =
+  process.env.DASHBOARD_CORS_ORIGIN || 'https://queima-buchinho.antonio-code.duckdns.org';
+
 export const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': process.env.DASHBOARD_CORS_ORIGIN || '*',
+  'Access-Control-Allow-Origin': CORS_ORIGIN,
   'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
   'Access-Control-Allow-Headers': 'Authorization, Content-Type, Idempotency-Key',
 };

@@ -2,15 +2,25 @@ import http from 'http';
 
 export const MAX_BODY_BYTES = 32 * 1024;
 
-/** PWA origin; local dev overrides with DASHBOARD_CORS_ORIGIN. Never `*` on a token API. */
-const CORS_ORIGIN =
-  process.env.DASHBOARD_CORS_ORIGIN || 'https://queima-buchinho.antonio-code.duckdns.org';
+const DEFAULT_ORIGIN = 'https://queima-buchinho.antonio-code.duckdns.org';
+/** Origens do webview do app Tauri (Android/Windows: http(s)://tauri.localhost; macOS/Linux/iOS: tauri://localhost). */
+const APP_ORIGINS = ['http://tauri.localhost', 'https://tauri.localhost', 'tauri://localhost'];
 
-export const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': CORS_ORIGIN,
-  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'Authorization, Content-Type, Idempotency-Key',
-};
+/** PWA origin (or a comma-separated list in DASHBOARD_CORS_ORIGIN) plus the installed app's webview. Never `*` on a token API. */
+export const allowedOrigins = (): string[] =>
+  [...(process.env.DASHBOARD_CORS_ORIGIN || DEFAULT_ORIGIN).split(',').map((o) => o.trim()).filter(Boolean), ...APP_ORIGINS];
+
+/** Reflects the request origin only when allowed; otherwise falls back to the PWA origin (browser blocks the rest). */
+export function corsHeaders(origin?: string): Record<string, string> {
+  const list = allowedOrigins();
+  return {
+    'Access-Control-Allow-Origin': origin && list.includes(origin) ? origin : list[0],
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type, Idempotency-Key',
+    Vary: 'Origin',
+  };
+}
+export const CORS_HEADERS = corsHeaders();
 
 /** Erro com status HTTP: o router converte em `{ error: code }`. */
 export class HttpError extends Error {
@@ -21,7 +31,7 @@ export class HttpError extends Error {
 }
 
 export function send(res: http.ServerResponse, status: number, body: unknown): void {
-  res.writeHead(status, { 'Content-Type': 'application/json', ...CORS_HEADERS });
+  res.writeHead(status, { 'Content-Type': 'application/json', ...corsHeaders(res.req?.headers.origin) });
   res.end(JSON.stringify(body));
 }
 

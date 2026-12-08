@@ -29,6 +29,19 @@ describe('DashboardApiServer', () => {
     expect(res.headers.get('access-control-allow-headers')).toContain('Idempotency-Key');
   });
 
+  it('CORS libera o webview do app Tauri e a PWA, e nega origens desconhecidas', async () => {
+    const acao = async (origin: string, path = '/api/habits/treino', method = 'OPTIONS') =>
+      (await fetch(`${api.base}${path}`, { method, headers: { Origin: origin } })).headers;
+    expect((await acao('http://tauri.localhost')).get('access-control-allow-origin')).toBe('http://tauri.localhost');
+    expect((await acao('tauri://localhost')).get('access-control-allow-origin')).toBe('tauri://localhost');
+    const evil = await acao('https://evil.example');
+    expect(evil.get('access-control-allow-origin')).not.toBe('https://evil.example');
+    expect(evil.get('access-control-allow-origin')).not.toBe('*');
+    expect(evil.get('vary')).toContain('Origin');
+    // também nas respostas reais (401), não só no preflight
+    expect((await acao('http://tauri.localhost', '/api/app/today', 'GET')).get('access-control-allow-origin')).toBe('http://tauri.localhost');
+  });
+
   it('mantém as rotas de dashboard existentes', async () => {
     expect((await api.call('GET', '/api/dashboard/daily')).json).toEqual({ streak: 3 });
     expect((await api.call('GET', '/api/dashboard/weekly')).json).toEqual({ days: [] });

@@ -33,6 +33,14 @@ describe('pareamento por QR', () => {
   const post = (path: string, body?: unknown, auth?: string) => fetch(`${api.base}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: `Bearer ${auth}` } : {}) }, body: JSON.stringify(body ?? {}) });
   const daily = (t: string) => fetch(`${api.base}/api/dashboard/daily`, { headers: { Authorization: `Bearer ${t}` } });
 
+  it('corpo JSON `null` vira 400, não 500', async () => {
+    for (const raw of ['null']) { // poucas chamadas: /auth/pair tem rate limit de 10/min por IP
+      const res = await fetch(`${api.base}/auth/pair`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: raw });
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ error: 'invalid_body' });
+    }
+  });
+
   it('link do QR carrega URL e código', () => {
     const l = pairingLink('https://api.exemplo.com/', 'qbp_x');
     const u = new URL(l.replace('queima://', 'http://'));

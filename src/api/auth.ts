@@ -1,6 +1,7 @@
 import http from 'http';
 import { createHmac, timingSafeEqual } from 'crypto';
 import { HttpError, readJson, send } from './http';
+import { asObject } from './validate';
 import { verifyDeviceToken } from './pairing.store';
 
 /**
@@ -89,7 +90,7 @@ export async function handleAuth(req: http.IncomingMessage, res: http.ServerResp
       return true;
     }
 
-    const body = (await readJson(req)) as { deviceCode?: unknown };
+    const body = asObject(await readJson(req)) as { deviceCode?: unknown };
     if (typeof body.deviceCode !== 'string' || !body.deviceCode) throw new HttpError(400, 'invalid_device_code');
     const t = await gh<{ access_token?: string; error?: string }>(
       'https://github.com/login/oauth/access_token',

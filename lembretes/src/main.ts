@@ -8,7 +8,7 @@ import { dueSnoozed, loadSnoozes, prune, saveSnoozes, snooze } from './snooze';
 import { mockToday } from './mock';
 import { MikaBg } from './mika3d';
 import { bindSpeak, notify } from './notify';
-import { loadSettings, saveSettings } from './settings';
+import { clampGoal, loadSettings, saveSettings } from './settings';
 import { buildReminders, due, nextPending } from './reminders';
 import { checkUpdate } from './update';
 import { view, type ViewState } from './view';
@@ -43,7 +43,7 @@ const render = (): void => {
 setTimeout(() => document.body.classList.add('ready'), 900);
 
 async function refresh(): Promise<void> {
-  if (needsPairing()) { render(); return; } // sem pareamento o app não conversa com ninguém
+  if (needsPairing()) { void syncSchedule([], {}, false); render(); return; } // sem pareamento: nada de notificação agendada de uma conta antiga
   await syncQueue();
   try { st.today = await fetchToday(); st.error = ''; } catch (e) { st.error = (e as Error).message; }
   st.queued = loadQueue().length;
@@ -85,7 +85,7 @@ app.addEventListener('click', async (e) => {
 
 app.addEventListener('change', (e) => {
   const el = e.target as HTMLInputElement;
-  if (el.id === 'goal') { st.set.goalMl = Math.max(0, Math.round(Number(el.value) || 0)); saveSettings(st.set); render(); return; }
+  if (el.id === 'goal') { st.set.goalMl = clampGoal(el.value); saveSettings(st.set); render(); return; }
   if (el.dataset.set === 'notif') void syncSchedule(buildReminders(st.today), snoozes, el.checked);
   if (el.dataset.set) { (st.set as unknown as Record<string, boolean>)[el.dataset.set] = el.checked; saveSettings(st.set); applyBg(); }
 });

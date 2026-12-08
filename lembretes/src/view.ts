@@ -49,7 +49,7 @@ export function view(s: ViewState): string {
   const nxt = nextPending(list, s.now);
   const done = list.filter((r) => r.done), todo = list.filter((r) => !r.done);
   const goal = s.set.goalMl || s.today.water.goalMl;
-  const pct = Math.min(100, Math.round((s.today.water.ml / goal) * 100));
+  const pct = goal > 0 ? Math.min(100, Math.round((s.today.water.ml / goal) * 100)) : 0;
   const msgs = s.chat.map((m) => `<div class="${m.me ? 'me' : 'ai'}">${esc(m.text)}</div>`).join('');
   return `<div class="wrap">
     <header><div><h1>Lembretes</h1><div class="sub">${s.today.streak} dias seguidos</div></div>

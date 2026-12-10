@@ -1,4 +1,6 @@
 import { clearConfig, loadConfig, saveConfig } from './api';
+import { clearQueue } from './queue';
+import { saveSnoozes } from './snooze';
 
 export interface PairingLink { baseUrl: string; code: string }
 const TIMEOUT_MS = 10_000;
@@ -49,4 +51,5 @@ export async function unpair(): Promise<void> {
   const cfg = loadConfig();
   if (cfg) await fetch(`${cfg.baseUrl}/auth/unpair`, { method: 'POST', headers: { Authorization: `Bearer ${cfg.token}` }, signal: AbortSignal.timeout(TIMEOUT_MS) }).catch(() => undefined);
   clearConfig();
+  clearQueue(); saveSnoozes({}); // ações pendentes pertencem à conta antiga: não reenviar a um novo pareamento
 }

@@ -1,5 +1,6 @@
 import http from 'http';
 import { HttpError, readJson, send } from './http';
+import { asObject } from './validate';
 import { redeemPairingCode, revokeByToken } from './pairing.store';
 
 /** Rotas públicas `/auth/pair` (troca o código do QR por token de dispositivo) e `/auth/unpair`. */
@@ -23,7 +24,7 @@ export async function handlePairing(req: http.IncomingMessage, res: http.ServerR
       send(res, 200, { status: 'revoked' });
       return true;
     }
-    const body = (await readJson(req)) as { code?: unknown; name?: unknown };
+    const body = asObject(await readJson(req)) as { code?: unknown; name?: unknown };
     if (typeof body.code !== 'string' || !body.code.startsWith('qbp_') || body.code.length > 100) throw new HttpError(400, 'invalid_code');
     const name = typeof body.name === 'string' && body.name.trim() ? body.name.trim() : 'Dispositivo';
     const r = await redeemPairingCode(body.code, name);

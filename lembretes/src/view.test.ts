@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import './test-setup';
 import { mockToday } from './mock';
-import { loadSettings } from './settings';
+import { clampGoal, loadSettings } from './settings';
 import { chart, view } from './view';
 
 const state = () => ({ today: mockToday(), error: '', mika: 'oi', chat: [], chatOpen: false, now: 600, set: loadSettings(), update: null, updating: false, queued: 0, hist: [] });
@@ -18,5 +18,12 @@ describe('view', () => {
   it('gráfico tem 7 colunas', () => {
     const d = Array.from({ length: 7 }, (_, i) => ({ date: `2026-01-0${i + 1}`, ml: 1000, goal: 2000, done: 3, total: 6 }));
     expect(chart(d).match(/class="hd"/g)).toHaveLength(7);
+  });
+  it('meta de água 0 (API sem meta) não gera NaN/Infinity na barra', () => {
+    const s = state(); s.today.water.goalMl = 0; s.set.goalMl = 0;
+    const h = view(s); expect(h).not.toMatch(/NaN|Infinity/); expect(h).toContain('width:0%');
+  });
+  it('meta digitada é limitada a 0–10000 e lixo vira 0', () => {
+    expect([clampGoal('abc'), clampGoal(-5), clampGoal('99999999'), clampGoal('2000.4')]).toEqual([0, 0, 10000, 2000]);
   });
 });

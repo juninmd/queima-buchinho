@@ -214,7 +214,7 @@ Variáveis de debug (`MIKA_VIDEO_DEBUG`, `MIKA_VIDEO_STILL`) ficam de fora.
 | `DASHBOARD_TOKEN` | Bearer interno da API | sem ela, a API do app fica desativada | — |
 | `PUBLIC_API_URL` | URL https da API embutida no QR de pareamento (`bun run pair`) | sem ela, passe a URL como argumento | `https://queima-api.exemplo.com` |
 | `DASHBOARD_PORT` | porta da API e do PWA | padrão `8081` | `8081` |
-| `DASHBOARD_CORS_ORIGIN` | origem liberada no CORS | `https://queima-buchinho.antonio-code.duckdns.org` | `http://localhost:5173` para dev |
+| `DASHBOARD_CORS_ORIGIN` | origem(ns) liberada(s) no CORS, separadas por vírgula (o webview do app Tauri já vem liberado) | `https://queima-buchinho.antonio-code.duckdns.org` | `http://localhost:5173` para dev |
 | `PWA_DIST_DIR` | pasta do build do PWA | padrão `dashboard/dist` | `dashboard/dist` |
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | chaves do Web Push | opcional: sem elas, o push do PWA responde `push_disabled` | — |
 | `FCM_SERVICE_ACCOUNT` | credencial do Firebase para push no app nativo | opcional | — |

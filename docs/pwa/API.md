@@ -3,7 +3,7 @@
 Servidor HTTP em `src/api/` (porta `DASHBOARD_PORT`, padrão 8081). Todas as rotas `/api/*` exigem
 `Authorization: Bearer $DASHBOARD_TOKEN`; corpo e resposta em JSON. Erros: `{ "error": "<codigo>" }`
 com 400 (`invalid_*`), 401 (`unauthorized`), 404 (`not_found`), 405 (`method_not_allowed`), 413 (`payload_too_large`), 500 (`internal_error`), 503 (`mika_unavailable`, `push_disabled`).
-CORS libera `GET, POST, PUT, DELETE, OPTIONS` (origem em `DASHBOARD_CORS_ORIGIN`).
+CORS libera `GET, POST, PUT, DELETE, OPTIONS` (origem em `DASHBOARD_CORS_ORIGIN`; o webview do app Tauri, `tauri://localhost` e `http(s)://tauri.localhost`, também é aceito).
 Os arquivos estáticos do PWA (`dashboard/dist`, ou `PWA_DIST_DIR`) são servidos sem auth (GET/HEAD) fora de `/api/`, com fallback SPA para `index.html`; só ativa se a pasta existir. `/assets/*` com cache imutável; `sw.js`, manifest e index com `no-cache`.
 `Idempotency-Key` (opcional) em `POST /api/metrics`: repetir a mesma chave não grava duas vezes (fila offline).
 

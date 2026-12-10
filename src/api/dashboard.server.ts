@@ -2,7 +2,7 @@ import http from 'http';
 import { logger } from '../utils/logger';
 import { handleAuth, isAuthorized } from './auth';
 import { handlePairing } from './pairing';
-import { CORS_HEADERS, HttpError, send } from './http';
+import { corsHeaders, HttpError, send } from './http';
 import { Router } from './router';
 import { buildRouter } from './routes';
 import { servePwa } from './static';
@@ -18,7 +18,7 @@ export class DashboardApiServer {
 
   private async handle(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
     if (req.method === 'OPTIONS') {
-      res.writeHead(204, CORS_HEADERS);
+      res.writeHead(204, corsHeaders(req.headers.origin));
       res.end();
       return;
     }

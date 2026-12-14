@@ -4,6 +4,7 @@ import { habitsService } from '../../services/habits.service';
 import { workoutService } from '../../services/workout.service';
 import { logger } from '../../utils/logger';
 import { DatabaseError, toError } from '../../utils/errors';
+import { loadHistoryService } from './load-history';
 import { buildFicha, getPlanForDay } from './generator';
 import type { Ficha } from './types';
 
@@ -32,6 +33,13 @@ export class FichaService {
    * de semente quando ainda não existe linha para o exercício.
    */
   public async adjustLoad(userId: number, exerciseKey: string, cargaAtual: number, deltaKg: number): Promise<number> {
+    return (await this.adjustLoadWithRecord(userId, exerciseKey, cargaAtual, deltaKg)).loadKg;
+  }
+
+  /** Igual a `adjustLoad`, mas diz se a carga nova é recorde do exercício (para o "🏆" na tela e no card). */
+  public async adjustLoadWithRecord(
+    userId: number, exerciseKey: string, cargaAtual: number, deltaKg: number
+  ): Promise<{ loadKg: number; record: boolean }> {
     const clampLocal = Math.min(LOAD_MAX_KG, Math.max(LOAD_MIN_KG, cargaAtual + deltaKg));
     try {
       const { rows } = await query(
@@ -46,10 +54,10 @@ export class FichaService {
       );
       const final = Number(rows[0].load_kg);
       logger.info(`⚖️ Carga ajustada: user=${userId} ${exerciseKey} ${deltaKg > 0 ? '+' : ''}${deltaKg}kg -> ${final}kg`);
-      return final;
+      return { loadKg: final, record: await loadHistoryService.record(userId, exerciseKey, final) };
     } catch (e) {
       logger.error('Erro ao salvar carga:', new DatabaseError(toError(e).message));
-      return clampLocal;
+      return { loadKg: clampLocal, record: false };
     }
   }
 

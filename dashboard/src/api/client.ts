@@ -1,6 +1,6 @@
 import type { DailyProgress, RangeProgress, DashboardAnalysis, DashboardRange } from '../types';
 import type {
-  AppToday, Diet, FichaState, MediaItem, MetricResult, MetricType, PushConfig, PushPrefs, PushActionResult, QuickLogResult,
+  AppToday, BodyPoint, BodyType, Diet, LoadHistoryMap, Prefs, PrefsLimits, SleepProgress, FichaState, MediaItem, MetricResult, MetricType, PushConfig, PushPrefs, PushActionResult, QuickLogResult,
 } from './contract';
 import { isRetryable, request } from './http';
 import { enqueue, flush, newId, type QueuedCall } from '../lib/queue';
@@ -37,7 +37,12 @@ export const api = {
   logMetric: (type: MetricType, value: number) => write<MetricResult>('POST', '/api/metrics', { type, value }, newId()),
   undoMetric: (id: number) => request<{ deleted: boolean }>('DELETE', `/api/metrics/${id}`),
   quickLog: (text: string) => post<QuickLogResult>('/api/quick-log', { text }),
-  adjustLoad: (exerciseKey: string, delta: number) => write<{ loadKg: number }>('POST', '/api/ficha/loads', { exerciseKey, delta }),
+  loadHistory: () => get<{ history: LoadHistoryMap }>('/api/ficha/loads'),
+  sleep: (days = 7) => get<SleepProgress>(`/api/dashboard/sleep?days=${days}`),
+  body: (type: BodyType, days: number) => get<{ type: BodyType; points: BodyPoint[] }>(`/api/dashboard/body?type=${type}&days=${days}`),
+  getPrefs: () => get<{ prefs: Prefs; limits: PrefsLimits }>('/api/prefs'),
+  savePrefs: (prefs: Prefs) => request<{ prefs: Prefs }>('PUT', '/api/prefs', prefs),
+  adjustLoad: (exerciseKey: string, delta: number) => write<{ loadKg: number; record?: boolean }>('POST', '/api/ficha/loads', { exerciseKey, delta }),
   finishWorkout: () => write<{ trained: true }>('POST', '/api/ficha/done'),
   finishCardio: () => write<{ cardioDone: true }>('POST', '/api/ficha/cardio'),
   resetWorkout: () => post<{ ok: true }>('/api/workout/reset'),

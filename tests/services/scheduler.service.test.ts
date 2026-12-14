@@ -29,6 +29,12 @@ jest.mock('../../src/services/tts.service');
 jest.mock('../../src/services/media.service');
 jest.mock('../../src/features/daily-dashboard/dashboard.publisher');
 jest.mock('../../src/features/mika-video/mika-video.publisher');
+// Sempre acordado: os testes não podem depender da hora em que rodam.
+jest.mock('../../src/features/prefs/prefs.service', () => ({
+    prefsService: { get: jest.fn() },
+}));
+const { prefsService } = jest.requireMock('../../src/features/prefs/prefs.service');
+const ALWAYS_AWAKE = { waterGoalMl: 2000, wakeHour: 0, sleepHour: 24 };
 
 describe('SchedulerService', () => {
     let scheduler: SchedulerService;
@@ -37,6 +43,7 @@ describe('SchedulerService', () => {
 
     beforeEach(() => {
         jest.clearAllMocks();
+        prefsService.get.mockResolvedValue(ALWAYS_AWAKE);
         process.env.CHAT_ID = chatId.toString();
         mockBot = {
             sendMessage: jest.fn().mockResolvedValue({}),
@@ -131,6 +138,31 @@ describe('SchedulerService', () => {
         });
     });
 
+    describe('janela acordar–dormir', () => {
+        // 14h BRT, com a janela da pessoa fechada antes dessa hora (acorda às 15h) ou aberta.
+        beforeEach(() => jest.useFakeTimers({ now: new Date('2026-09-26T17:00:00Z'), doNotFake: ['setTimeout', 'clearTimeout', 'setImmediate', 'nextTick'] }));
+        afterEach(() => { jest.useRealTimers(); prefsService.get.mockResolvedValue(ALWAYS_AWAKE); });
+
+        it('fica em silêncio para refeição, hábitos e cobrança fora da janela', async () => {
+            prefsService.get.mockResolvedValue({ waterGoalMl: 2000, wakeHour: 15, sleepHour: 23 });
+            (habitsService.getStatus as jest.Mock).mockResolvedValue({});
+            (habitsService.getUncompletedHabits as jest.Mock).mockResolvedValue(['treino']);
+            await scheduler.sendFoodReminder('almoco');
+            await scheduler.sendHabitsCheckReminder();
+            await scheduler.sendConditionalReminder();
+            await scheduler.sendWaterReminder();
+            expect(mockBot.sendMessage).not.toHaveBeenCalled();
+        });
+
+        it('manda a refeição quando a hora cai dentro da janela', async () => {
+            prefsService.get.mockResolvedValue({ waterGoalMl: 2000, wakeHour: 7, sleepHour: 23 });
+            (habitsService.getStatus as jest.Mock).mockResolvedValue({ almoco: false });
+            (memeService.getFoodReminder as jest.Mock).mockResolvedValue({ message: 'Eat!' });
+            await scheduler.sendFoodReminder('almoco');
+            expect(mockBot.sendMessage).toHaveBeenCalled();
+        });
+    });
+
     describe('sendConditionalReminder', () => {
         it('should send reminder if not trained', async () => {
             (workoutService.checkDailyMessages as jest.Mock).mockResolvedValue({ trained: false });       
@@ -148,7 +180,10 @@ describe('SchedulerService', () => {
 
     describe('sendWaterReminder', () => {
         // 14h BRT: meta proporcional = 58% de 2000ml (1167ml). Só o relógio é falso.
-        beforeEach(() => jest.useFakeTimers({ now: new Date('2026-09-26T17:00:00Z'), doNotFake: ['setTimeout', 'clearTimeout', 'setImmediate', 'nextTick'] }));
+        beforeEach(() => {
+            jest.useFakeTimers({ now: new Date('2026-09-26T17:00:00Z'), doNotFake: ['setTimeout', 'clearTimeout', 'setImmediate', 'nextTick'] });
+            prefsService.get.mockResolvedValue({ waterGoalMl: 2000, wakeHour: 7, sleepHour: 23 });
+        });
         afterEach(() => jest.useRealTimers());
 
         it('skips the reminder when water intake is on pace', async () => {

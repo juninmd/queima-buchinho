@@ -37,7 +37,7 @@ export function RangePanel({ range }: { range: 'weekly' | 'monthly' }) {
           trend={workoutPct >= 70 ? 'good' : workoutPct >= 40 ? 'neutral' : 'bad'}
           progressPct={workoutPct}
         />
-        <StatCard emoji="💧" label="Média de água" value={`${Math.round(data.avgWater)} ml/dia`} trend={data.avgWater >= 2500 ? 'good' : data.avgWater >= 1500 ? 'neutral' : 'bad'} />
+        <StatCard emoji="💧" label="Média de água" value={`${Math.round(data.avgWater)} ml/dia`} trend={data.avgWater >= data.waterGoalMl ? 'good' : data.avgWater >= data.waterGoalMl * 0.6 ? 'neutral' : 'bad'} />
         <StatCard
           emoji="📋"
           label="Hábitos"
@@ -64,7 +64,7 @@ export function RangePanel({ range }: { range: 'weekly' | 'monthly' }) {
 
       <section className="chart-block">
         <h3>Ingestão de água</h3>
-        <WaterChart days={data.days} />
+        <WaterChart days={data.days} goalMl={data.waterGoalMl} />
       </section>
 
       <section className="chart-block">

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@juninmd/sonido';
-import type { FichaExercise } from '../api/contract';
+import type { FichaExercise, LoadHistory } from '../api/contract';
+import { LoadSpark } from './LoadSpark';
 import { fmtKg } from '../lib/number';
 import { Icon } from './ui/Icon';
 
@@ -13,9 +14,11 @@ interface Props {
   onLoad: (delta: number) => void;
   /** Falso no deload: semana de recuperação não sobe carga. */
   progredir?: boolean;
+  /** Cargas anteriores do exercício, quando já existem. */
+  history?: LoadHistory;
 }
 
-export function ExerciseCard({ ex, done, onSet, onLoad, progredir = true }: Props) {
+export function ExerciseCard({ ex, done, onSet, onLoad, progredir = true, history }: Props) {
   const [imgFailed, setImgFailed] = useState(false);
   return (
     <article className="card ex">
@@ -36,6 +39,14 @@ export function ExerciseCard({ ex, done, onSet, onLoad, progredir = true }: Prop
           {DELTAS.slice(0, 2).map(d => <Button key={d} size="sm" variant="secondary" onClick={() => onLoad(d)}>{fmtKg(d)}</Button>)}
           <b>{fmtKg(ex.cargaKg)} kg</b>
           {DELTAS.slice(2).map(d => <Button key={d} size="sm" variant="secondary" onClick={() => onLoad(d)}>+{fmtKg(d)}</Button>)}
+        </div>
+      )}
+      {history && history.points.length >= 2 && history.recordKg !== null && (
+        <div className="load-history">
+          <LoadSpark points={history.points} label={`Carga de ${ex.nome} nas últimas ${history.points.length} sessões`} />
+          <span className="sub">
+            {ex.cargaKg !== null && ex.cargaKg >= history.recordKg ? '🏆 ' : ''}Recorde {fmtKg(history.recordKg)} kg
+          </span>
         </div>
       )}
       {progredir && ex.cargaKg !== null && ex.incrementoKg && (

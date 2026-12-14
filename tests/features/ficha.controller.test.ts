@@ -7,7 +7,7 @@ import { workoutService } from '../../src/services/workout.service';
 
 jest.mock('../../src/features/ficha/ficha.service', () => ({
   fichaService: {
-    buildToday: jest.fn(), adjustLoad: jest.fn(), saveSession: jest.fn(),
+    buildToday: jest.fn(), adjustLoadWithRecord: jest.fn(), saveSession: jest.fn(),
     completeToday: jest.fn(), completeCardio: jest.fn(),
   },
 }));
@@ -62,14 +62,15 @@ describe('FichaController', () => {
   });
 
   it('aplica o ajuste de carga e atualiza o card com o valor novo', async () => {
-    (fichaService.adjustLoad as jest.Mock).mockResolvedValue(32.5);
+    (fichaService.adjustLoadWithRecord as jest.Mock).mockResolvedValue({ loadKg: 32.5, record: true });
     (fichaService.buildToday as jest.Mock)
       .mockResolvedValueOnce(ficha())
       .mockResolvedValueOnce(buildFicha(getPlanForDay('segunda-feira')!, new Map([['agacho_barra', 32.5]]), '2026-09-07'));
 
     await controller.handle(q('fx:adj:0:2.5'));
 
-    expect(fichaService.adjustLoad).toHaveBeenCalledWith(7, 'agacho_barra', 30, 2.5);
+    expect(fichaService.adjustLoadWithRecord).toHaveBeenCalledWith(7, 'agacho_barra', 30, 2.5);
+    expect(bot.answerCallbackQuery).toHaveBeenCalledWith('cb1', expect.objectContaining({ text: expect.stringContaining('🏆 recorde!') }));
     const [texto] = (bot.editMessageText as jest.Mock).mock.calls[0];
     expect(texto).toContain('32,5 kg');
     expect(fichaService.saveSession).toHaveBeenCalled();
@@ -78,13 +79,13 @@ describe('FichaController', () => {
   it('recusa ajuste em exercício sem carga em vez de gravar lixo', async () => {
     const iPrancha = ficha().exercicios.findIndex(e => e.key === 'prancha');
     await controller.handle(q(`fx:adj:${iPrancha}:5`));
-    expect(fichaService.adjustLoad).not.toHaveBeenCalled();
+    expect(fichaService.adjustLoadWithRecord).not.toHaveBeenCalled();
     expect(bot.answerCallbackQuery).toHaveBeenCalledWith('cb1', { text: 'Ajuste inválido.' });
   });
 
   it('recusa índice fora da ficha', async () => {
     await controller.handle(q('fx:adj:99:5'));
-    expect(fichaService.adjustLoad).not.toHaveBeenCalled();
+    expect(fichaService.adjustLoadWithRecord).not.toHaveBeenCalled();
   });
 
   it('não quebra em dia de descanso', async () => {

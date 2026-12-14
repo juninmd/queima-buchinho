@@ -29,7 +29,8 @@ Os arquivos estáticos do PWA (`dashboard/dist`, ou `PWA_DIST_DIR`) são servido
 - `PUT /api/habits/:key` `{ completed: boolean }` → `{ habits: Record<string, boolean> }` (404 se a chave não existe).
 - `POST /api/workout/reset` → `{ ok: true }` (equivale a `/reset`: apaga o treino de hoje e desmarca o hábito `treino`).
 - `GET /api/ficha` → `{ ficha: Ficha | null; trained: boolean; cardioDone: boolean }` (`null` em dia de descanso; `Ficha` = `src/features/ficha/types.ts`).
-- `POST /api/ficha/loads` `{ exerciseKey: string; delta: number }` → `{ loadKg: number }` (delta ∈ {-5,-2.5,2.5,5}; 400 se o exercício não está na ficha de hoje ou não tem carga).
+- `POST /api/ficha/loads` `{ exerciseKey: string; delta: number }` → `{ loadKg: number; record: boolean }` (`record` = a carga nova supera a maior já registrada do exercício; delta ∈ {-5,-2.5,2.5,5}; 400 se o exercício não está na ficha de hoje ou não tem carga).
+- `GET /api/ficha/loads` → `{ history: Record<exerciseKey, { points: { date, loadKg }[]; recordKg: number | null }> }` (últimos 12 dias com ajuste por exercício).
 - `POST /api/ficha/done` → `{ trained: true }` · `POST /api/ficha/cardio` → `{ cardioDone: true }`.
 - `GET /api/diet` → `{ day: string; meals: { key: 'cafe'|'almoco'|'cafe_tarde'|'jantar'; text: string; done: boolean }[] }`.
 
@@ -40,6 +41,12 @@ Os arquivos estáticos do PWA (`dashboard/dist`, ou `PWA_DIST_DIR`) são servido
 - `POST /api/quick-log` `{ text: string }` → registro rápido pelo `parseQuickLog` do bot:
   `{ kind: 'water'|'weight', id: number, message: string }` (já gravado), `{ kind: 'workout'|'cardio', needsConfirm: true }`
   (o app confirma e chama `/api/ficha/done` ou `/api/ficha/cardio`) ou `{ kind: 'none' }` (siga para o chat da Mika).
+
+## Progresso, sono e metas
+- `GET /api/dashboard/sleep?days=7|30|90` → `{ nights: { date, hours }[]; avgHours: number | null }`. As horas vêm de `daily_habits.completed_at` dos hábitos `fui_dormir` e `acordei`; noites fora de 2–14 h são descartadas.
+- `GET /api/dashboard/body?type=body_fat|muscle_mass|weight&days=7|30|90` → `{ type; points: { date, value }[] }` (último valor de cada dia).
+- `GET /api/prefs` → `{ prefs: { waterGoalMl, wakeHour, sleepHour }; limits }` · `PUT /api/prefs` com os três campos → `{ prefs }`. 400 `invalid_prefs` fora da faixa (água 1000–6000 ml em passos de 250; acordar 4–11 h; dormir 20–23 h).
+- `/api/dashboard/daily` e `/api/dashboard/weekly|monthly` trazem `waterGoalMl`; `/api/app/today` usa a meta e a janela do usuário em `water.goalMl` e `water.paceMl`.
 
 ## Pausa
 `GET /api/pause` → `{ until: string | null }` · `POST /api/pause` `{ days: 1..30 }` → `{ until }` · `DELETE /api/pause` → `{ resumed: boolean }`.

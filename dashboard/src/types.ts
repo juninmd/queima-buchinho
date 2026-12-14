@@ -10,6 +10,7 @@ export interface DayPoint {
 export interface DailyProgress {
   date: string;
   water: number;
+  waterGoalMl: number;
   weight: number | null;
   weightDiff: number;
   trained: boolean;
@@ -22,6 +23,7 @@ export interface RangeProgress {
   days: DayPoint[];
   workoutsTrained: number;
   avgWater: number;
+  waterGoalMl: number;
   habitsAvgPct: number;
   weightStart: number | null;
   weightEnd: number | null;

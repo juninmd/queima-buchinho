@@ -49,6 +49,10 @@ Escopo: **um bot de hábitos no Telegram**. O app PWA é opcional e usa a mesma 
 - 🎬 **Mika em vídeo**: o fechamento das 21:30 chega como vídeo redondo da Mika (modelo VRM em close, fundo anime, boca sincronizada com a fala). Render em segundo plano; se falhar, vai a voz de sempre. Detalhes em `src/features/mika-video/README.md`.
 - 📊 **Relatórios Consolidados**: Resumos diários e relatórios semanais com gráficos de barra gerados diretamente no chat.
 - 🔕 **Lembretes que respeitam o que já foi feito**: água só quando está abaixo do ritmo do dia, refeição só se ainda não marcada. Manhã em um card só (bom dia + cardápio + menu, 06:00) e noite concentrada no fechamento das 21:30. Os comandos aparecem no menu "/" do Telegram.
+- 📊 **Resumo de domingo**: às 20:00 (domingo) chega o card da semana, com treinos, água média, variação de peso, sono médio e o hábito que mais falhou. Vai também por push (preferência "fechamento").
+- 🏆 **Evolução de carga**: cada ajuste de carga vira um ponto no histórico (`exercise_load_log`); o app mostra a curva e o recorde, e o card do Telegram avisa quando bate o recorde.
+- 😴 **Sono em horas**: calculado a partir das horas em que "Fui dormir" e "Acordei" foram marcados; aparece em Progresso.
+- ⚙️ **Metas e horários**: meta de água e janela acordar–dormir configuráveis em Ajustes; fora da janela não há lembrete de água, refeição, hábitos nem cobrança de treino.
 - 📱 **App PWA / Android**: app instalável (`dashboard/`) com todas as funções do Telegram, modo offline e notificações push — ver seção abaixo.
 - ⚡ **Execução Resiliente**: Auto-reconnect em caso de falhas de polling e smart liveness check para monitorar a saúde da aplicação.
 
@@ -293,7 +297,7 @@ cd dashboard && bun install --frozen-lockfile && bun run build   # PWA em dashbo
 
 - Depende de serviços externos: Telegram, o LLM (LiteLLM ou Ollama), Giphy, MyInstants e o TTS do Edge. Sem o LLM, as respostas da Mika falham, mas a ficha das 06:00 sai sem a provocação.
 - O vídeo da Mika precisa de Chromium, ffmpeg e do modelo VRM. Sem eles, o fechamento das 21:30 vai só em voz.
-- Os horários são fixos no fuso de Brasília (`America/Sao_Paulo`).
+- Os horários dos jobs são fixos no fuso de Brasília (`America/Sao_Paulo`). A janela acordar–dormir de Ajustes só silencia lembretes; o bom dia das 06:00, o fechamento das 21:30 e o resumo de domingo às 20:00 não mudam de hora.
 
 ## 📄 Licença
 

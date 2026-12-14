@@ -9,7 +9,7 @@ const ficha = {
 jest.mock('../../src/features/ficha/ficha.service', () => ({
   fichaService: {
     buildToday: jest.fn(async () => ficha),
-    adjustLoad: jest.fn(async () => 52.5),
+    adjustLoadWithRecord: jest.fn(async () => ({ loadKg: 52.5, record: true })),
     saveSession: jest.fn().mockResolvedValue(undefined),
     completeToday: jest.fn().mockResolvedValue(undefined),
     completeCardio: jest.fn().mockResolvedValue(undefined),
@@ -42,8 +42,8 @@ describe('ficha e cardápio', () => {
 
   it('ajusta carga e persiste a sessão', async () => {
     const res = await api.call('POST', '/api/ficha/loads', { exerciseKey: 'puxada_frontal', delta: 2.5 });
-    expect(res.json).toEqual({ loadKg: 52.5 });
-    expect(fichaService.adjustLoad).toHaveBeenCalledWith(7, 'puxada_frontal', 50, 2.5);
+    expect(res.json).toEqual({ loadKg: 52.5, record: true });
+    expect(fichaService.adjustLoadWithRecord).toHaveBeenCalledWith(7, 'puxada_frontal', 50, 2.5);
     expect(fichaService.saveSession).toHaveBeenCalled();
   });
 
@@ -52,7 +52,7 @@ describe('ficha e cardápio', () => {
     expect((await api.call('POST', '/api/ficha/loads', { exerciseKey: 'outro', delta: 5 })).json).toEqual({ error: 'invalid_exerciseKey' });
     expect((await api.call('POST', '/api/ficha/loads', { exerciseKey: 'prancha', delta: 5 })).status).toBe(400);
     expect((await api.call('POST', '/api/ficha/loads', { delta: 5 })).json).toEqual({ error: 'invalid_exerciseKey' });
-    expect(fichaService.adjustLoad).not.toHaveBeenCalled();
+    expect(fichaService.adjustLoadWithRecord).not.toHaveBeenCalled();
   });
 
   it('conclui treino e cárdio', async () => {

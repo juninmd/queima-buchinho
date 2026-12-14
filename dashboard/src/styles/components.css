@@ -70,3 +70,11 @@
 
 /* Número central do anel de progresso. */
 .ring-count { font: 700 1.2rem var(--font-mono); font-variant-numeric: tabular-nums; }
+.load-history { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; }
+.spark { width: 120px; height: 32px; flex: none; }
+.sleep-bars { display: flex; align-items: flex-end; gap: 6px; height: 96px; }
+.sleep-bars button { flex: 1; border: 0; border-radius: 6px 6px 0 0; background: var(--accent); min-height: 8px; cursor: pointer; padding: 0; opacity: 0.75; }
+.sleep-bars button[aria-pressed="true"] { opacity: 1; background: var(--water); }
+.prefs-field { display: grid; gap: 6px; }
+.prefs-field input[type="range"] { width: 100%; min-height: 40px; }
+.prefs-field select { min-height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 0 10px; font: inherit; }

@@ -1,5 +1,6 @@
 import { Pool } from 'pg';
 import { logger } from '../utils/logger';
+import { extraMigrationQuery } from './migrate.extra';
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -136,6 +137,7 @@ async function migrate() {
   try {
     await client.query('BEGIN');
     await client.query(migrationQuery);
+    await client.query(extraMigrationQuery);
     await client.query('COMMIT');
     logger.info('✅ Migração finalizada com sucesso!');
   } catch (error) {

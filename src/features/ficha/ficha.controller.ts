@@ -99,8 +99,8 @@ export class FichaController {
       return this.answer(query, 'Ajuste inválido.');
     }
 
-    const novaCarga = await fichaService.adjustLoad(userId, ex.key, ex.cargaKg, deltaKg);
-    await this.answer(query, `${ex.nome}: ${novaCarga} kg`);
+    const { loadKg, record } = await fichaService.adjustLoadWithRecord(userId, ex.key, ex.cargaKg, deltaKg);
+    await this.answer(query, `${ex.nome}: ${loadKg} kg${record ? ' 🏆 recorde!' : ''}`);
 
     const atualizada = await fichaService.buildToday(userId);
     if (!atualizada) return;

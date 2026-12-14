@@ -4,7 +4,7 @@ import { ExerciseCard } from '../components/ExerciseCard';
 import { Header } from '../components/ui/Header';
 
 export function Treino() {
-  const { today, ficha, sets, toggleSet, adjustLoad, finish } = useApp();
+  const { today, ficha, sets, toggleSet, adjustLoad, finish, loadHistory } = useApp();
   const plan = ficha?.ficha;
   if (!ficha) return <p className="sub">Carregando ficha…</p>;
   if (!plan) {
@@ -25,7 +25,7 @@ export function Treino() {
       <div className="chips-row"><Badge>{plan.metodo}</Badge><Badge>cárdio depois</Badge>{plan.fase && <Badge tone="violet">Semana {plan.fase.semana}/4 · {plan.fase.nome} · bloco {plan.fase.bloco}</Badge>}</div>
       {plan.fase && <p className="sub">{plan.fase.dica}</p>}
       {lifts.map(e => (
-        <ExerciseCard key={e.key} ex={e} done={sets[e.key] ?? 0} onSet={i => toggleSet(e.key, i)} onLoad={d => void adjustLoad(e.key, d)} progredir={!plan.fase?.deload} />
+        <ExerciseCard key={e.key} ex={e} done={sets[e.key] ?? 0} onSet={i => toggleSet(e.key, i)} onLoad={d => void adjustLoad(e.key, d)} progredir={!plan.fase?.deload} history={loadHistory[e.key]} />
       ))}
       {cardio && (
         <article className="card">

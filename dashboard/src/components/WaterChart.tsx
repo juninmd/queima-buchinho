@@ -2,9 +2,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLin
 import type { DayPoint } from '../types';
 import { TOOLTIP_STYLE, formatChartDate } from './chartTheme';
 
-const DAILY_GOAL_ML = 3000;
-
-export function WaterChart({ days }: { days: DayPoint[] }) {
+export function WaterChart({ days, goalMl }: { days: DayPoint[]; goalMl: number }) {
   const data = days.map(d => ({ date: formatChartDate(d.date), agua: d.water }));
 
   return (
@@ -14,10 +12,10 @@ export function WaterChart({ days }: { days: DayPoint[] }) {
         <XAxis dataKey="date" fontSize={12} stroke="#64748b" />
         <YAxis fontSize={12} stroke="#64748b" />
         <Tooltip {...TOOLTIP_STYLE} formatter={(v: number) => [`${v} ml`, 'Água']} />
-        <ReferenceLine y={DAILY_GOAL_ML} stroke="#38bdf8" strokeDasharray="4 4" label={{ value: 'meta', fontSize: 11, fill: '#38bdf8' }} />
+        <ReferenceLine y={goalMl} stroke="#38bdf8" strokeDasharray="4 4" label={{ value: 'meta', fontSize: 11, fill: '#38bdf8' }} />
         <Bar dataKey="agua" radius={[4, 4, 0, 0]}>
           {data.map((d, i) => (
-            <Cell key={i} fill={d.agua >= DAILY_GOAL_ML ? '#22c55e' : '#0ea5e9'} />
+            <Cell key={i} fill={d.agua >= goalMl ? '#22c55e' : '#0ea5e9'} />
           ))}
         </Bar>
       </BarChart>

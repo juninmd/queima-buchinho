@@ -3,6 +3,7 @@ import { useApp } from '../app/AppProvider';
 import { useInstall } from '../app/useInstall';
 import { flushQueue } from '../api/client';
 import { ConnectionCard } from '../components/ConnectionCard';
+import { PrefsCard } from '../components/PrefsCard';
 import { PauseCard } from '../components/PauseCard';
 import { PushCard } from '../components/PushCard';
 import { Header } from '../components/ui/Header';
@@ -24,6 +25,7 @@ export function Ajustes({ onSignOut }: { onSignOut: () => void }) {
         )}
       </section>
       <PushCard />
+      <PrefsCard />
       <PauseCard />
       <section className="card">
         <h2>Sincronização <small>{online ? 'online' : 'offline'}</small></h2>

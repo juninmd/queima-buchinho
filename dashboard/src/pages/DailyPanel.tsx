@@ -5,8 +5,6 @@ import { MikaAnalysis } from '../components/MikaAnalysis';
 import { Skeleton } from '../components/Skeleton';
 import type { DailyProgress } from '../types';
 
-const WATER_GOAL_ML = 3000;
-
 export function DailyPanel() {
   const [data, setData] = useState<DailyProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -19,7 +17,7 @@ export function DailyPanel() {
   if (!data) return <Skeleton cards={5} />;
 
   const habitsPct = data.habitsTotal ? Math.round((data.habitsCompleted / data.habitsTotal) * 100) : 0;
-  const waterPct = Math.round((data.water / WATER_GOAL_ML) * 100);
+  const waterPct = Math.round((data.water / data.waterGoalMl) * 100);
   const weightTrend = data.weight === null ? 'neutral' : data.weightDiff < 0 ? 'good' : data.weightDiff > 0 ? 'bad' : 'neutral';
 
   return (
@@ -29,7 +27,7 @@ export function DailyPanel() {
           emoji="💧"
           label="Água hoje"
           value={`${data.water} ml`}
-          hint={`meta: ${WATER_GOAL_ML} ml`}
+          hint={`meta: ${data.waterGoalMl} ml`}
           trend={waterPct >= 100 ? 'good' : waterPct >= 50 ? 'neutral' : 'bad'}
           progressPct={waterPct}
         />

@@ -28,6 +28,23 @@ export interface Ficha {
   fase?: FichaFase;
   exercicios: FichaExercise[];
 }
+export interface LoadPoint { date: string; loadKg: number }
+export interface LoadHistory { points: LoadPoint[]; recordKg: number | null }
+export type LoadHistoryMap = Record<string, LoadHistory>;
+
+export interface SleepNight { date: string; hours: number }
+export interface SleepProgress { nights: SleepNight[]; avgHours: number | null }
+
+export type BodyType = 'body_fat' | 'muscle_mass' | 'weight';
+export interface BodyPoint { date: string; value: number }
+
+export interface Prefs { waterGoalMl: number; wakeHour: number; sleepHour: number }
+export interface PrefsLimits {
+  waterGoalMl: { min: number; max: number; step: number };
+  wakeHour: { min: number; max: number };
+  sleepHour: { min: number; max: number };
+}
+
 export interface FichaState { ficha: Ficha | null; trained: boolean; cardioDone: boolean }
 
 export type MealKey = 'cafe' | 'almoco' | 'cafe_tarde' | 'jantar';

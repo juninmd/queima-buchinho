@@ -1,6 +1,7 @@
 import { DIET_PLAN } from '../../config/diet';
 import { habitsService } from '../../services/habits.service';
 import { workoutService } from '../../services/workout.service';
+import { loadHistoryService } from '../../features/ficha/load-history';
 import { fichaService } from '../../features/ficha/ficha.service';
 import { getBrasiliaDayName } from '../../utils/time';
 import { HttpError } from '../http';
@@ -34,11 +35,12 @@ export function fichaRoutes(router: Router): void {
       const ex = ficha?.exercicios.find(e => e.key === exerciseKey);
       if (!ficha || !ex || ex.cargaKg === null) throw new HttpError(400, 'invalid_exerciseKey');
 
-      const loadKg = await fichaService.adjustLoad(userId, ex.key, ex.cargaKg, delta);
+      const { loadKg, record } = await fichaService.adjustLoadWithRecord(userId, ex.key, ex.cargaKg, delta);
       const updated = await fichaService.buildToday(userId);
       if (updated) await fichaService.saveSession(userId, updated);
-      return { loadKg };
+      return { loadKg, record };
     })
+    .add('GET', '/api/ficha/loads', async ({ userId }) => ({ history: await loadHistoryService.getAll(userId) }))
     .add('POST', '/api/ficha/done', async ({ userId }) => {
       await fichaService.completeToday(userId);
       return { trained: true };

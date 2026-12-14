@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api/client';
-import type { Diet, FichaState } from '../api/contract';
+import type { Diet, FichaState, LoadHistoryMap } from '../api/contract';
 import { readJson, writeJson } from '../lib/storage';
 import { useToast } from './Toast';
 import { QUEUED_MSG } from './useActions';
@@ -16,9 +16,11 @@ export function useFicha(enabled: boolean, date: string | undefined) {
   const [state, setState] = useState<FichaState | null>(() => readJson<FichaState | null>(FICHA_KEY, null));
   const [diet, setDiet] = useState<Diet | null>(() => readJson<Diet | null>(DIET_KEY, null));
   const [sets, setSets] = useState<SetsDone>({});
+  const [loadHistory, setLoadHistory] = useState<LoadHistoryMap>({});
 
   const refresh = useCallback(async () => {
-    const [f, d] = await Promise.allSettled([api.ficha(), api.diet()]);
+    const [f, d, h] = await Promise.allSettled([api.ficha(), api.diet(), api.loadHistory()]);
+    if (h.status === 'fulfilled') setLoadHistory(h.value.history);
     if (f.status === 'fulfilled') { setState(f.value); writeJson(FICHA_KEY, f.value); }
     if (d.status === 'fulfilled') { setDiet(d.value); writeJson(DIET_KEY, d.value); }
   }, []);
@@ -40,10 +42,13 @@ export function useFicha(enabled: boolean, date: string | undefined) {
     try {
       const r = await api.adjustLoad(key, delta);
       if (r.queued) toast(QUEUED_MSG);
-      else toast(`Carga salva: ${r.data.loadKg} kg. Volta no próximo treino.`);
+      else {
+        toast(r.data.record ? `🏆 Novo recorde: ${r.data.loadKg} kg!` : `Carga salva: ${r.data.loadKg} kg. Volta no próximo treino.`);
+        void api.loadHistory().then(h => setLoadHistory(h.history)).catch(() => undefined);
+      }
     } catch { toast('Não consegui salvar a carga.'); await refresh(); }
   }, [toast, refresh]);
 
 
-  return { ficha: state, diet, sets, toggleSet, adjustLoad, refreshFicha: refresh };
+  return { ficha: state, diet, sets, loadHistory, toggleSet, adjustLoad, refreshFicha: refresh };
 }

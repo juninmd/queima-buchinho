@@ -13,7 +13,8 @@ import { myInstantsService } from './myinstants.service';
 import { mediaService, MediaCategory } from './media.service';
 import { DIET_PLAN } from '../config/diet';
 import { HABIT_MAP, HABITS, getProgressBar } from '../config/habits';
-import { WATER_GOAL_ML } from '../config/constants';
+import { prefsService } from '../features/prefs/prefs.service';
+import { isAwakeAt, waterWindow } from '../features/prefs/prefs';
 import { getBrasiliaDayName, isTodayBirthday } from '../utils/time';
 import { sendBirthdayCelebration } from './birthday.service';
 import { logger } from '../utils/logger';
@@ -246,6 +247,13 @@ export class SchedulerService {
         });
     }
 
+    /** Lembrete fora da janela acordar–dormir da pessoa fica em silêncio. */
+    private async isAwake(userId: number): Promise<boolean> {
+        const awake = isAwakeAt(await prefsService.get(userId), getBrasiliaHour());
+        if (!awake) logger.info('😴 Fora da janela acordar–dormir. Lembrete pulado.');
+        return awake;
+    }
+
     public async sendConditionalReminder() {
         await this.withLock('lock:conditional_reminder', async () => {
             const chatId = this.getChatId();
@@ -253,6 +261,7 @@ export class SchedulerService {
 
             logger.info('⏰ Verificando treino para cobrança...');
             const userId = this.getUserId() ?? chatId;
+            if (!(await this.isAwake(userId))) return;
             try {
                 const { trained } = await workoutService.checkDailyMessages(this.bot, userId);
                 if (!trained) {
@@ -276,14 +285,18 @@ export class SchedulerService {
             const chatId = this.getChatId();
             if (!chatId) return;
 
-            const water = await metricsService.getTodaySum(this.getUserId() ?? chatId, 'water').catch(() => 0);
-            if (!isBehindWaterPace(water, getBrasiliaHour(), WATER_GOAL_ML)) {
+            const userId = this.getUserId() ?? chatId;
+            const prefs = await prefsService.get(userId);
+            if (!isAwakeAt(prefs, getBrasiliaHour())) return;
+            const { start, end } = waterWindow(prefs);
+            const water = await metricsService.getTodaySum(userId, 'water').catch(() => 0);
+            if (!isBehindWaterPace(water, getBrasiliaHour(), prefs.waterGoalMl, start, end)) {
                 logger.info(`💧 Água em dia (${water}ml). Lembrete pulado.`);
                 return;
             }
 
             logger.info('💧 Enviando lembrete de água...');
-            void pushWater(this.getUserId() ?? chatId, water, WATER_GOAL_ML);
+            void pushWater(userId, water, prefs.waterGoalMl);
             const options: SendMessageOptions = {
                 reply_markup: { inline_keyboard: [WATER_ROW, [{ text: '🍼 +1L', callback_data: 'add_water_1000' }]] }
             };
@@ -297,6 +310,7 @@ export class SchedulerService {
             const chatId = this.getChatId();
             if (!chatId) return;
 
+            if (!(await this.isAwake(this.getUserId() ?? chatId))) return;
             const status = await habitsService.getStatus(this.getUserId() ?? chatId).catch(() => ({} as Record<string, boolean>));
             if (status[meal]) {
                 logger.info(`🍽️ ${meal} já marcado hoje. Lembrete pulado.`);
@@ -342,6 +356,7 @@ export class SchedulerService {
 
             logger.info('📋 Enviando verificação de hábitos do dia...');
             const userId = this.getUserId() ?? chatId;
+            if (!(await this.isAwake(userId))) return;
             try {
                 const uncompleted = await habitsService.getUncompletedHabits(userId);
                 if (uncompleted.length === 0) {
@@ -384,6 +399,7 @@ export class SchedulerService {
 
             logger.info('🌙 Gerando relatório de fim de dia...');
 
+            const { waterGoalMl } = await prefsService.get(userId);
             const [status, water, streak, check] = await Promise.all([
                 habitsService.getStatus(userId).catch(() => ({} as Record<string, boolean>)),
                 metricsService.getTodaySum(userId, 'water').catch(() => 0),
@@ -398,7 +414,7 @@ export class SchedulerService {
             const cardioDone = !!reportStatus['cardio'];
             const total = HABITS.length;
             const completed = HABITS.filter(h => reportStatus[h.key]).length;
-            const waterRatio = Math.min(water / WATER_GOAL_ML, 1);
+            const waterRatio = Math.min(water / waterGoalMl, 1);
 
             // Nota 0–10: hábitos (até 6) + treino (2) + água (até 2)
             const nota = Math.max(0, Math.min(10, Math.round(
@@ -416,7 +432,7 @@ export class SchedulerService {
             msg += `\n`;
             msg += `📊 <b>Hábitos:</b> ${completed}/${total}\n`;
             msg += `<code>${getProgressBar(completed, total)}</code>\n`;
-            msg += `💧 <b>Água:</b> ${water}ml / ${WATER_GOAL_ML}ml\n`;
+            msg += `💧 <b>Água:</b> ${water}ml / ${waterGoalMl}ml\n`;
             msg += `💪 <b>Treino:</b> ${treinoDone ? 'Feito ✅' : 'Ficou pra amanhã ❌'}\n`;
             msg += `🏃 <b>Cárdio:</b> ${cardioDone ? 'Feito ✅' : 'Ficou pra amanhã ❌'}\n`;
             if (streak > 0) msg += `🔥 <b>Sequência:</b> ${streak} dia${streak > 1 ? 's' : ''} sem parar!\n`;
@@ -432,7 +448,7 @@ export class SchedulerService {
                 ...(pending.length ? { reply_markup: { inline_keyboard: [pending] } } : {}),
             });
             await sendDailyDashboard(this.bot, chatId, userId, {
-                dayName, habitsCompleted: completed, habitsTotal: total, water, waterGoal: WATER_GOAL_ML,
+                dayName, habitsCompleted: completed, habitsTotal: total, water, waterGoal: waterGoalMl,
                 trained: treinoDone, cardio: cardioDone, streak, nota,
             });
 

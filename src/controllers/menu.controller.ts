@@ -12,7 +12,7 @@ import { sendGifMessage } from '../utils/telegram';
 import { DIET_PLAN } from '../config/diet';
 import { publishFicha, getFichaUserId } from '../features/ficha/ficha.publisher';
 import { getBrasiliaDayName } from '../utils/time';
-import { WATER_GOAL_ML } from '../config/constants';
+import { prefsService } from '../features/prefs/prefs.service';
 import { escapeHtml } from '../utils/html';
 
 export class MenuController {
@@ -90,21 +90,22 @@ export class MenuController {
   }
 
   private async buildMenuContent(userId: number) {
-    const [status, water, { completed, total }, streak] = await Promise.all([
+    const [status, water, { completed, total }, streak, { waterGoalMl }] = await Promise.all([
       habitsService.getStatus(userId),
       metricsService.getTodaySum(userId, 'water'),
       habitsService.getCompletedCount(userId),
-      workoutService.getStreak(userId)
+      workoutService.getStreak(userId),
+      prefsService.get(userId),
     ]);
     const bar = getProgressBar(completed, total);
-    const waterPct = Math.min(100, Math.round((water / WATER_GOAL_ML) * 100));
+    const waterPct = Math.min(100, Math.round((water / waterGoalMl) * 100));
 
     let text = `<b>🔥 QUEIMA BUCHINHO — MENU DO DIA 🔥</b>\n`;
     text += `<i>${getBrasiliaDayName()}</i>\n`;
     text += `──────────────────────\n`;
     text += `📊 <b>Hábitos:</b> ${completed}/${total}\n`;
     text += `<code>${bar}</code>\n`;
-    text += `💧 <b>Água:</b> ${water}ml / ${WATER_GOAL_ML}ml (${waterPct}%)\n`;
+    text += `💧 <b>Água:</b> ${water}ml / ${waterGoalMl}ml (${waterPct}%)\n`;
     if (streak > 0) {
       const flame = streak >= 7 ? '🔥🔥🔥' : streak >= 3 ? '🔥🔥' : '🔥';
       text += `${flame} <b>Streak:</b> ${streak} dia${streak > 1 ? 's' : ''} seguido${streak > 1 ? 's' : ''}!\n`;

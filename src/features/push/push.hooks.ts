@@ -27,3 +27,9 @@ export const pushClosing = (userId: number, completed: number, total: number, no
   send(userId, 'fechamento', {
     title: '🌙 Fechamento do dia', body: `${completed}/${total} hábitos. Nota ${nota}/10.`, tag: 'fechamento', url: '/#progresso',
   });
+
+/** Resumo de domingo: reaproveita a preferência "fechamento" para não mudar o contrato de prefs. */
+export const pushWeekly = (userId: number, workouts: number, days: number): Promise<void> =>
+  send(userId, 'fechamento', {
+    title: '📊 Semana fechada', body: `${workouts} treinos em ${days} dias. Veja o resumo.`, tag: 'semana', url: '/#progresso',
+  });

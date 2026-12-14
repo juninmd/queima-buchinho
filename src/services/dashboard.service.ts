@@ -6,6 +6,7 @@ import { DatabaseError, toError } from '../utils/errors';
 import { metricsService } from './metrics.service';
 import { habitsService } from './habits.service';
 import { workoutService } from './workout.service';
+import { prefsService } from '../features/prefs/prefs.service';
 
 export interface DayPoint {
   date: string;
@@ -19,6 +20,7 @@ export interface DayPoint {
 export interface DailyProgress {
   date: string;
   water: number;
+  waterGoalMl: number;
   weight: number | null;
   weightDiff: number;
   trained: boolean;
@@ -31,6 +33,7 @@ export interface RangeProgress {
   days: DayPoint[];
   workoutsTrained: number;
   avgWater: number;
+  waterGoalMl: number;
   habitsAvgPct: number;
   weightStart: number | null;
   weightEnd: number | null;
@@ -50,17 +53,19 @@ function rangeDates(days: number): string[] {
 
 export class DashboardService {
   public async getDailyProgress(userId: number): Promise<DailyProgress> {
-    const [summary, habits, trained, streak, weightDiff] = await Promise.all([
+    const [summary, habits, trained, streak, weightDiff, prefs] = await Promise.all([
       metricsService.getDailySummary(userId),
       habitsService.getCompletedCount(userId),
       workoutService.hasLoggedToday(userId),
       workoutService.getStreak(userId),
       metricsService.getWeightDiffFromStart(userId),
+      prefsService.get(userId),
     ]);
 
     return {
       date: getBrasiliaDateString(),
       water: summary?.water ?? 0,
+      waterGoalMl: prefs.waterGoalMl,
       weight: summary?.weight ?? null,
       weightDiff,
       trained,
@@ -78,7 +83,6 @@ export class DashboardService {
       type MetricRow = { brasilia_date: string; type: string; total: string };
       type WorkoutRow = { brasilia_date: string; trained: boolean };
       type HabitRow = { brasilia_date: string; completed: string };
-
       const [metrics, workouts, habits] = await Promise.all([
         query<MetricRow>(
           `SELECT brasilia_date, type,
@@ -128,7 +132,7 @@ export class DashboardService {
   }
 
   public async getRangeProgress(userId: number, days: number): Promise<RangeProgress> {
-    const series = await this.getSeries(userId, days);
+    const [series, prefs] = await Promise.all([this.getSeries(userId, days), prefsService.get(userId)]);
     const withWeight = series.filter(d => d.weight !== null);
     const withWater = series.filter(d => d.water > 0);
     const totalHabitsPct = series.reduce((acc, d) => acc + (d.habitsTotal ? d.habitsCompleted / d.habitsTotal : 0), 0);
@@ -136,6 +140,7 @@ export class DashboardService {
     return {
       days: series,
       workoutsTrained: series.filter(d => d.trained).length,
+      waterGoalMl: prefs.waterGoalMl,
       avgWater: withWater.length ? withWater.reduce((a, d) => a + d.water, 0) / withWater.length : 0,
       habitsAvgPct: series.length ? Math.round((totalHabitsPct / series.length) * 100) : 0,
       weightStart: withWeight[0]?.weight ?? null,

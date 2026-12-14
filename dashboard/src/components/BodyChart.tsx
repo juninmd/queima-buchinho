@@ -1,0 +1,54 @@
+import { useEffect, useState } from 'react';
+import { EmptyState } from '@juninmd/sonido';
+import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
+import { api } from '../api/client';
+import type { BodyPoint, BodyType } from '../api/contract';
+import { Seg } from './ui/Seg';
+import { TOOLTIP_STYLE, formatChartDate } from './chartTheme';
+
+const TYPES: Record<BodyType, { label: string; unit: string }> = {
+  body_fat: { label: 'Gordura', unit: '%' },
+  muscle_mass: { label: 'Músculo', unit: '%' },
+  weight: { label: 'Peso', unit: 'kg' },
+};
+type Days = '30' | '90';
+
+/** Evolução das medidas corporais que a pessoa já registra, não só o último valor. */
+export function BodyChart() {
+  const [type, setType] = useState<BodyType>('body_fat');
+  const [days, setDays] = useState<Days>('30');
+  const [points, setPoints] = useState<BodyPoint[] | null>(null);
+
+  useEffect(() => {
+    setPoints(null);
+    api.body(type, Number(days)).then(r => setPoints(r.points)).catch(() => setPoints([]));
+  }, [type, days]);
+
+  const { label, unit } = TYPES[type];
+  const data = (points ?? []).map(p => ({ date: formatChartDate(p.date), valor: p.value }));
+  const delta = data.length >= 2 ? data[data.length - 1].valor - data[0].valor : null;
+
+  return (
+    <section className="chart-block" aria-label="Composição corporal">
+      <h3>Composição corporal</h3>
+      <Seg label="Medida" value={type} onChange={setType} options={(Object.keys(TYPES) as BodyType[]).map(k => ({ value: k, label: TYPES[k].label }))} />
+      <Seg label="Período" value={days} onChange={setDays} options={[{ value: '30', label: '30 dias' }, { value: '90', label: '90 dias' }]} />
+      {points && data.length < 2 ? (
+        <EmptyState icon={<span aria-hidden="true">📏</span>} title={`Poucos registros de ${label.toLowerCase()}.`} description="Registre em Medidas para ver a curva." />
+      ) : (
+        <>
+          <p className="sub" aria-live="polite">{delta === null ? 'Carregando…' : `${delta >= 0 ? '+' : '−'}${Math.abs(delta).toFixed(1).replace('.', ',')} ${unit} no período`}</p>
+          <ResponsiveContainer width="100%" height={200}>
+            <LineChart data={data}>
+              <CartesianGrid strokeDasharray="3 3" opacity={0.15} vertical={false} />
+              <XAxis dataKey="date" fontSize={12} stroke="#64748b" />
+              <YAxis domain={['dataMin - 1', 'dataMax + 1']} fontSize={12} stroke="#64748b" />
+              <Tooltip {...TOOLTIP_STYLE} formatter={(v: number) => [`${v} ${unit}`, label]} />
+              <Line type="monotone" dataKey="valor" stroke="#22c55e" strokeWidth={2} dot={{ r: 3, fill: '#22c55e', strokeWidth: 0 }} activeDot={{ r: 5 }} />
+            </LineChart>
+          </ResponsiveContainer>
+        </>
+      )}
+    </section>
+  );
+}

@@ -13,6 +13,7 @@ import { authConfigured } from './api/auth';
 import { pool } from './config/database';
 import { notifyStartup, notifyShutdown, notifyCrash } from './utils/notifications';
 import { sendDailyFicha } from './features/ficha/ficha.publisher';
+import { sendWeeklySummary } from './features/weekly-summary/summary.publisher';
 import { unlessPaused, isOwnerPaused } from './features/pause/pause.guard';
 import { registerBotCommands } from './config/commands';
 
@@ -179,6 +180,8 @@ function setupCronJobs() {
   at('0 20 * * *', 'habits_check', () => scheduler.sendHabitsCheckReminder());
   // Noite: o fechamento das 21:30 concentra tudo; auditoria (22:00) e checker (22:30) saíram da agenda.
   at('30 21 * * *', 'daily_report', () => scheduler.sendDailyReport());
+  // Domingo 20:00: resumo da semana (a ficha de segunda reabre o ciclo).
+  at('0 20 * * 0', 'weekly_summary', () => sendWeeklySummary(bot));
   at('50 23 * * *', 'close_day', () => scheduler.closeDay());
   cron.schedule('0 9 * * *', () => scheduler.sendBirthdayIfToday(), { timezone: 'America/Sao_Paulo' });
 

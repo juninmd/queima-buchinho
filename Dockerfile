@@ -14,7 +14,7 @@ COPY dashboard/ ./
 RUN bun run build
 
 # Stage 3: Production
-FROM oven/bun:1-debian
+FROM oven/bun:1-slim
 WORKDIR /app
 
 # Instalar Python e edge-tts para o TTS da Mika

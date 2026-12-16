@@ -15,24 +15,24 @@
     "native:ios": "bun run native:sync && cap open ios"
   },
   "dependencies": {
-    "@capacitor-firebase/messaging": "^8.5.2",
-    "@capacitor/core": "^8.5.3",
+    "@capacitor-firebase/messaging": "^8.7.0",
+    "@capacitor/core": "^8.7.1",
     "@capacitor/local-notifications": "^8.3.1",
-    "@juninmd/sonido": "^3.21.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "recharts": "^2.15.0"
+    "@juninmd/sonido": "^3.21.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3"
   },
   "devDependencies": {
-    "@capacitor/android": "^8.5.3",
-    "@capacitor/cli": "^8.5.3",
-    "@capacitor/ios": "^8.5.3",
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/cli": "^8.7.1",
+    "@capacitor/ios": "^8.7.1",
     "@resvg/resvg-js": "^2.6.2",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
-    "@vitejs/plugin-react": "^4.3.4",
-    "typescript": "^5.7.3",
-    "vite": "^6.0.7",
-    "vitest": "^4.1.12"
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
   }
 }

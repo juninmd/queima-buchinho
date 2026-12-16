@@ -23,6 +23,8 @@ a:not([class*="sn-"]) { color: var(--sn-color-accent); }
 }
 .scr {
   flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: var(--sn-space-4); align-content: start;
+  /* Linhas na altura do conteúdo: com auto, um filho com overflow (ex.: Tabs) encolhe a 0 quando a tela transborda. */
+  grid-auto-rows: max-content;
   padding: calc(var(--sn-space-4) + env(safe-area-inset-top, 0px)) var(--app-gutter) var(--sn-space-5);
   padding-right: max(var(--sn-space-4), env(safe-area-inset-right, 0px));
   scrollbar-width: thin; overscroll-behavior: contain;

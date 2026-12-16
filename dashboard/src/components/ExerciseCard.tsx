@@ -51,7 +51,7 @@ export function ExerciseCard({ ex, done, onSet, onLoad, progredir = true, histor
         </div>
       )}
       {progredir && ex.cargaKg !== null && ex.incrementoKg && (
-        <Button variant="ghost" onClick={() => onLoad(ex.incrementoKg!)}>
+        <Button variant="secondary" className="ex__progress" onClick={() => onLoad(ex.incrementoKg!)}>
           Bati o topo da faixa · progredir +{fmtKg(ex.incrementoKg)} kg
         </Button>
       )}

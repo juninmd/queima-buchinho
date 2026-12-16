@@ -37,6 +37,8 @@ else logger.warn('⚠️ Sem DASHBOARD_TOKEN nem GITHUB_CLIENT_ID+SESSION_SECRET
 
 let bot: TelegramBot;
 let botMode: 'polling' | 'webhook' | 'none' = 'none';
+// Declarado aqui em cima: setupPolling() roda antes do fim do modulo (modo polling).
+let pollingHeartbeatTimer: ReturnType<typeof setInterval> | null = null;
 
 async function shutdown(signal: string) {
   logger.info(`🛑 Recebido ${signal}. Shutdown gracioso...`);
@@ -114,7 +116,6 @@ if (mode === 'listener') {
   })();
 }
 
-let pollingHeartbeatTimer: ReturnType<typeof setInterval> | null = null;
 
 function setupPolling() {
   if (bot && botMode === 'polling') {

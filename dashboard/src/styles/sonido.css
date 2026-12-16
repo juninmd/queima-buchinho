@@ -1,0 +1,16 @@
+/*
+ * Só o CSS dos componentes do Sonido que o app usa (o styles.css completo tem os 250 componentes).
+ * Cada arquivo já traz a base compartilhada e as dependências internas do componente.
+ * Usou um componente novo do Sonido? Adicione o CSS dele aqui: o teste sonido-css.test.ts cobra.
+ */
+@import '@juninmd/sonido/css/base.css';
+@import '@juninmd/sonido/css/Badge.css';
+@import '@juninmd/sonido/css/Button.css';
+@import '@juninmd/sonido/css/EmptyState.css';
+@import '@juninmd/sonido/css/ProgressBar.css';
+@import '@juninmd/sonido/css/ProgressRing.css';
+@import '@juninmd/sonido/css/Skeleton.css';
+@import '@juninmd/sonido/css/StatTile.css';
+@import '@juninmd/sonido/css/Switch.css';
+@import '@juninmd/sonido/css/Tabs.css';
+@import '@juninmd/sonido/css/Toast.css';

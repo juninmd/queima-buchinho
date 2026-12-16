@@ -1,80 +1,85 @@
-.top { display: flex; justify-content: space-between; align-items: center; padding-top: 4px; }
-.top h1 { font-size: 1.5rem; letter-spacing: -0.02em; margin: 0; }
-.eyebrow { margin: 0; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
-.icon-btn { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); display: grid; place-items: center; cursor: pointer; }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: grid; gap: 12px; min-width: 0; }
-.card h2 { margin: 0; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.card h2 small { font: 500 0.72rem var(--font-body); color: var(--muted); }
-.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-.mika { display: flex; gap: 10px; align-items: flex-start; background: var(--surface-2); border-radius: 16px; padding: 12px; }
-.mika p { margin: 0; font-size: 0.86rem; }
-.avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 700; display: grid; place-items: center; }
-.btn { min-height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: 600 0.84rem var(--font-body); padding: 0 14px; cursor: pointer; }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.btn.on { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); border-color: var(--accent); color: var(--accent); }
-.btn.sm { min-height: 36px; padding: 0 10px; font-size: 0.78rem; }
-.btn.danger { color: var(--bad); }
-.btns { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
-.bar { position: relative; height: 10px; border-radius: 99px; background: var(--surface-2); overflow: visible; }
-.bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--water); }
-.bar.good > i { background: var(--accent); }
-.bar > u { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--warn); }
-.row.static { cursor: default; }
-.group { display: grid; gap: 8px; }
-.chips-row { display: flex; gap: 6px; flex-wrap: wrap; }
-.row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); width: 100%; color: var(--text); font: 500 0.9rem var(--font-body); text-align: left; cursor: pointer; }
-.row .em { font-size: 1.2rem; width: 28px; text-align: center; }
-.row .grow { flex: 1; min-width: 0; }
-.row.done { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
-.tick { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border); display: grid; place-items: center; color: transparent; flex: none; }
-.done .tick, .tick.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.tick .ico { width: 14px; height: 14px; stroke-width: 3; }
-.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 3px; gap: 3px; }
-.seg button { min-height: 36px; border: 0; border-radius: 9px; background: none; color: var(--muted); font: 600 0.8rem var(--font-body); cursor: pointer; }
-.seg button.on { background: var(--surface-2); color: var(--text); }
-.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; background: var(--surface-2); font-size: 0.74rem; color: var(--muted); }
-.chip.good { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
-.chip.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, var(--surface)); }
-.field { display: grid; gap: 4px; font-size: 0.72rem; color: var(--muted); }
-.field input, .ql input { height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); padding: 0 12px; font: 500 0.9rem var(--font-body); min-width: 0; width: 100%; }
-.ql input { flex: 1; width: auto; }
-.ql { display: flex; gap: 8px; }
-.sub { margin: 0; color: var(--muted); font-size: 0.78rem; }
+/* Peças do app montadas sobre o Sonido. Cores, raios e espaços só por token --sn-*. */
 
-/* --- Ponte de layout para os componentes do @juninmd/sonido --- */
-/* O Tabs do Sonido é inline; o controle segmentado do app ocupa a linha e divide igual. */
+/* Card do Sonido com o respiro de celular (o padrão md é 24 px, largo para 390 px de tela). */
+.panel { --sn-card-pad: var(--sn-space-4); gap: var(--sn-space-3); border-radius: var(--sn-radius); min-width: 0; }
+.panel > h2, .chart-block > h3 {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--sn-space-2);
+  font: 650 var(--sn-text-md) / 1.3 var(--sn-font); letter-spacing: -0.01em;
+}
+.panel > h2 small { font: 500 var(--sn-text-xs) / 1.3 var(--sn-font); color: var(--sn-color-text-dim); text-align: right; }
+.panel--warn { --sn-card-bg: color-mix(in oklab, var(--sn-color-warning) 12%, var(--sn-color-surface)); --sn-card-border: color-mix(in oklab, var(--sn-color-warning) 45%, transparent); }
+
+/* BodyChart ainda usa a classe antiga: mesma superfície do Card sólido. */
+.chart-block {
+  display: grid; gap: var(--sn-space-3); padding: var(--sn-space-4); border-radius: var(--sn-radius);
+  background: var(--sn-card-bg); border: 1px solid var(--sn-card-border); box-shadow: var(--sn-card-inset), var(--sn-shadow-card);
+}
+
+.btns { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--sn-space-2); }
+.btns > * { min-width: 0; }
+/* Botões lado a lado dividem a largura: sem o recuo de pílula para "30 dias" caber em 390 px. */
+.btns .sn-button, .stepper .sn-button { min-width: 0; padding-inline: var(--sn-space-2); }
+.chips-row { display: flex; gap: var(--sn-space-1-5); flex-wrap: wrap; }
+.group { display: grid; gap: var(--sn-space-2); }
+.group > h2 { font: 600 var(--sn-text-sm) / 1.3 var(--sn-font); color: var(--sn-color-text-dim); padding-inline: var(--sn-space-1); }
+
+/* Linha tocável (hábito, treino do dia): alvo de 56 px e estado feito com o verde do tema. */
+.row {
+  display: flex; align-items: center; gap: var(--sn-space-3); width: 100%; min-height: 56px; padding: var(--sn-space-2) var(--sn-space-3);
+  border: 1px solid var(--sn-color-border-soft); border-radius: var(--sn-radius-control); background: var(--sn-color-surface);
+  color: var(--sn-color-text); font: 500 var(--sn-text-md) / 1.35 var(--sn-font); text-align: left; cursor: pointer;
+  transition: background var(--sn-dur-fast) var(--sn-ease), border-color var(--sn-dur-fast) var(--sn-ease);
+}
+button.row:hover { background: var(--sn-color-surface-hover); }
+.row.done { border-color: color-mix(in oklab, var(--sn-color-accent) 45%, transparent); background: color-mix(in oklab, var(--sn-color-accent) 8%, var(--sn-color-surface)); }
+/* Dentro de um card a linha não vira outro card: só fundo rebaixado, sem borda. */
+.panel .row { background: var(--sn-color-surface-2); border-color: transparent; cursor: default; }
+.panel .row.done { background: color-mix(in oklab, var(--sn-color-accent) 12%, var(--sn-color-surface-2)); }
+.row .em { width: 32px; font-size: 1.3rem; text-align: center; flex: none; }
+.row .grow { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.tick {
+  display: grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 50%;
+  border: 2px solid var(--sn-color-border-control); color: transparent; transition: background var(--sn-dur-fast) var(--sn-ease);
+}
+.done .tick { background: var(--sn-color-accent); border-color: var(--sn-color-accent); color: var(--sn-color-on-accent); }
+.tick .ico { width: 14px; height: 14px; stroke-width: 3; }
+
+/* Campo + botão de enviar na mesma linha (registro rápido, chat da Mika). */
+.ql { display: flex; gap: var(--sn-space-2); align-items: flex-end; }
+.ql > :first-child { flex: 1; min-width: 0; }
+
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sn-space-3); }
+.stat { display: grid; gap: 2px; min-width: 0; }
+.stat b { font: 700 1.25rem / 1.2 var(--sn-font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.stat span { font-size: var(--sn-text-xs); color: var(--sn-color-text-dim); }
+.big { font: 700 2rem / 1.1 var(--sn-font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+.big small { margin-left: 4px; font: 500 var(--sn-text-sm) var(--sn-font); color: var(--sn-color-text-dim); letter-spacing: 0; }
+
+/* --- Pontes de layout para limitações do Sonido 3.21 (o PR 214 do Sonido resolve as duas) --- */
+/* Tabs sem fullWidth: o controle segmentado ocupa a linha e divide igual. */
 .seg-sonido { display: flex; width: 100%; }
 .seg-sonido .sn-tab { flex: 1; justify-content: center; }
-
-/* StatTile + ProgressBar: o tile do Sonido não tem slot para a barra. */
-.stat-tile { display: grid; gap: 6px; min-width: 0; align-content: start; }
+/* StatTile sem slot para filhos: a ProgressBar vai embaixo, no mesmo bloco. */
+.stat-tile { display: grid; gap: var(--sn-space-1-5); min-width: 0; align-content: start; }
 .stat-tile .sn-stattile { height: 100%; }
 
-/* O marcador de ritmo do dia continua sobre a barra do Sonido. */
-.water-progress { position: relative; }
-.water-progress__pace { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--warn); border-radius: 1px; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--sn-space-3); }
 
-/* Preferências: texto à esquerda, interruptor à direita, como a linha antiga. */
-.prefs { display: grid; gap: 10px; }
+/* Marcador do ritmo de água do dia sobre a barra do Sonido. */
+.water-progress { position: relative; }
+.water-progress__pace {
+  position: absolute; top: -4px; bottom: -4px; left: var(--pace); width: 2px; border-radius: 1px;
+  background: var(--sn-color-warning);
+}
+
+/* Preferências: texto à esquerda, interruptor à direita. */
+.prefs { display: grid; gap: var(--sn-space-3); }
 .prefs .sn-switch { width: 100%; flex-direction: row-reverse; justify-content: space-between; }
 .prefs .sn-switch__text { flex: 1; }
 
-/* Skeleton ocupa o lugar do resumo enquanto a API responde. */
-.skeleton-summary { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
+.details summary { min-height: var(--sn-hit); display: flex; align-items: center; cursor: pointer; color: var(--sn-color-text-dim); font-size: var(--sn-text-sm); }
+.details[open] { display: grid; gap: var(--sn-space-3); }
 
-/* O botão de refresh fica no canto direito do cabeçalho da Mika. */
-.mika-refresh { margin-left: auto; }
-
-/* A dica de progressão ocupa a linha inteira do card de exercício. */
-.ex .ex-progress { grid-column: 1 / -1; }
-
-/* Número central do anel de progresso. */
-.ring-count { font: 700 1.2rem var(--font-mono); font-variant-numeric: tabular-nums; }
-.load-history { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; }
-.spark { width: 120px; height: 32px; flex: none; }
-.sleep-bars { display: flex; align-items: flex-end; gap: 6px; height: 96px; }
-.sleep-bars button { flex: 1; border: 0; border-radius: 6px 6px 0 0; background: var(--accent); min-height: 8px; cursor: pointer; padding: 0; opacity: 0.75; }
-.sleep-bars button[aria-pressed="true"] { opacity: 1; background: var(--water); }
-.prefs-field { display: grid; gap: 6px; }
-.prefs-field input[type="range"] { width: 100%; min-height: 40px; }
-.prefs-field select { min-height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 0 10px; font: inherit; }
+@media (prefers-reduced-motion: reduce) {
+  .row, .tick { transition: none; }
+}

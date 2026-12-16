@@ -4,6 +4,7 @@ import type { FichaExercise, LoadHistory } from '../api/contract';
 import { LoadSpark } from './LoadSpark';
 import { fmtKg } from '../lib/number';
 import { Icon } from './ui/Icon';
+import { Panel } from './ui/Panel';
 
 const DELTAS = [-5, -2.5, 2.5, 5];
 
@@ -21,7 +22,7 @@ interface Props {
 export function ExerciseCard({ ex, done, onSet, onLoad, progredir = true, history }: Props) {
   const [imgFailed, setImgFailed] = useState(false);
   return (
-    <article className="card ex">
+    <Panel as="article" className="ex" aria-label={ex.nome}>
       <div className="tile">
         {imgFailed || !ex.img ? <Icon name="treino" /> : <img src={ex.img} alt={ex.aparelho} loading="lazy" onError={() => setImgFailed(true)} />}
       </div>
@@ -30,15 +31,15 @@ export function ExerciseCard({ ex, done, onSet, onLoad, progredir = true, histor
         <p className="sub">{ex.aparelho} · {ex.series} × {ex.reps} · {ex.descansoS} s</p>
         <div className="dots">
           {Array.from({ length: ex.series }, (_, i) => (
-            <button key={i} className={i < done ? 'on' : ''} aria-label={`Série ${i + 1}`} aria-pressed={i < done} onClick={() => onSet(i)}><Icon name="check" /></button>
+            <button key={i} type="button" aria-label={`Série ${i + 1}`} aria-pressed={i < done} onClick={() => onSet(i)}><Icon name="check" /><span aria-hidden="true">{i + 1}</span></button>
           ))}
         </div>
       </div>
       {ex.cargaKg !== null && (
         <div className="stepper">
-          {DELTAS.slice(0, 2).map(d => <Button key={d} size="sm" variant="secondary" onClick={() => onLoad(d)}>{fmtKg(d)}</Button>)}
-          <b>{fmtKg(ex.cargaKg)} kg</b>
-          {DELTAS.slice(2).map(d => <Button key={d} size="sm" variant="secondary" onClick={() => onLoad(d)}>+{fmtKg(d)}</Button>)}
+          {DELTAS.slice(0, 2).map(d => <Button key={d} variant="secondary" aria-label={`Diminuir ${fmtKg(-d)} kg`} onClick={() => onLoad(d)}>{fmtKg(d)}</Button>)}
+          <b aria-live="polite">{fmtKg(ex.cargaKg)} kg</b>
+          {DELTAS.slice(2).map(d => <Button key={d} variant="secondary" aria-label={`Aumentar ${fmtKg(d)} kg`} onClick={() => onLoad(d)}>+{fmtKg(d)}</Button>)}
         </div>
       )}
       {history && history.points.length >= 2 && history.recordKg !== null && (
@@ -50,10 +51,10 @@ export function ExerciseCard({ ex, done, onSet, onLoad, progredir = true, histor
         </div>
       )}
       {progredir && ex.cargaKg !== null && ex.incrementoKg && (
-        <Button className="ex-progress" size="sm" variant="secondary" onClick={() => onLoad(ex.incrementoKg!)}>
+        <Button variant="ghost" onClick={() => onLoad(ex.incrementoKg!)}>
           Bati o topo da faixa · progredir +{fmtKg(ex.incrementoKg)} kg
         </Button>
       )}
-    </article>
+    </Panel>
   );
 }

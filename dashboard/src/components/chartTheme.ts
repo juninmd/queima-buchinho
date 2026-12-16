@@ -1,14 +1,16 @@
+/** Tooltip do recharts com as cores do tema do Sonido: acompanha claro e escuro sem cor fixa. */
 export const TOOLTIP_STYLE = {
   contentStyle: {
-    background: '#1e293b',
-    border: '1px solid #334155',
-    borderRadius: 8,
-    fontSize: 12,
-    color: '#e2e8f0',
+    background: 'var(--sn-color-surface-2)',
+    border: '1px solid var(--sn-color-border)',
+    borderRadius: 12,
+    fontSize: 13,
+    color: 'var(--sn-color-text)',
+    boxShadow: 'var(--sn-shadow-lift)',
   },
-  labelStyle: { color: '#94a3b8' },
-  itemStyle: { color: '#e2e8f0' },
-  cursor: { fill: '#33415533', stroke: '#334155' },
+  labelStyle: { color: 'var(--sn-color-text-dim)' },
+  itemStyle: { color: 'var(--sn-color-text)' },
+  cursor: { fill: 'color-mix(in oklab, var(--sn-color-text) 6%, transparent)', stroke: 'var(--sn-color-border)' },
 };
 
 export function formatChartDate(iso: string): string {

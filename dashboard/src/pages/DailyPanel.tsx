@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { EmptyState } from '@juninmd/sonido';
 import { api } from '../api/client';
 import { StatCard } from '../components/StatCard';
 import { MikaAnalysis } from '../components/MikaAnalysis';
@@ -13,7 +14,7 @@ export function DailyPanel() {
     api.getDaily().then(setData).catch(e => setError(e.message));
   }, []);
 
-  if (error) return <p className="panel-error">Erro: {error}</p>;
+  if (error) return <EmptyState icon={<span aria-hidden="true">📉</span>} title="Não consegui carregar o relatório." description={`Erro: ${error}`} />;
   if (!data) return <Skeleton cards={5} />;
 
   const habitsPct = data.habitsTotal ? Math.round((data.habitsCompleted / data.habitsTotal) * 100) : 0;
@@ -22,7 +23,7 @@ export function DailyPanel() {
 
   return (
     <>
-      <section className="stat-grid">
+      <section className="stat-grid" aria-label="Resumo de hoje">
         <StatCard
           emoji="💧"
           label="Água hoje"

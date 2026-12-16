@@ -1,0 +1,70 @@
+/*
+ * Base do app sobre os tokens do Sonido (--sn-*): cores, tipografia, raios e espaços vêm do tema
+ * "canto" (escuro) ou "canto-claro" (claro), trocado em lib/sonido.ts pelo prefers-color-scheme.
+ */
+:root {
+  --sn-control-h: var(--sn-hit); /* app de celular: todo controle tem 44 px de alvo de toque */
+  --app-max: 560px;
+  --app-gutter: max(var(--sn-space-4), env(safe-area-inset-left, 0px));
+  --app-safe-b: env(safe-area-inset-bottom, 0px);
+  --app-water: var(--sn-color-info);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body { margin: 0; overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; }
+/* CSS do app fica fora das camadas do Sonido e venceria qualquer regra dele: os resets miram só o que não é sn-. */
+:where(h1, h2, h3, p):not([class*="sn-"]) { margin: 0; }
+a:not([class*="sn-"]) { color: var(--sn-color-accent); }
+
+.shell {
+  height: 100%; max-width: var(--app-max); margin: 0 auto; display: flex; flex-direction: column;
+  background: var(--sn-color-bg);
+}
+.scr {
+  flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: var(--sn-space-4); align-content: start;
+  padding: calc(var(--sn-space-4) + env(safe-area-inset-top, 0px)) var(--app-gutter) var(--sn-space-5);
+  padding-right: max(var(--sn-space-4), env(safe-area-inset-right, 0px));
+  scrollbar-width: thin; overscroll-behavior: contain;
+}
+.scr > * { min-width: 0; }
+
+/* Barra inferior: vidro do tema, item ativo com pílula atrás do ícone. */
+.nav {
+  display: grid; grid-template-columns: repeat(5, 1fr); padding: var(--sn-space-1) var(--sn-space-2) calc(var(--sn-space-1) + var(--app-safe-b));
+  border-top: 1px solid var(--sn-color-border-soft); background: var(--sn-glass-strong);
+  backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%);
+}
+.nav button {
+  display: grid; justify-items: center; gap: 2px; min-height: 56px; padding: var(--sn-space-1) 0; border: 0; border-radius: var(--sn-radius-control);
+  background: none; color: var(--sn-color-text-dim); font: 600 var(--sn-text-xs) / 1.2 var(--sn-font); cursor: pointer;
+  transition: color var(--sn-dur-fast) var(--sn-ease);
+}
+.nav button > span { display: grid; place-items: center; width: 52px; height: 30px; border-radius: var(--sn-radius-pill); transition: background var(--sn-dur) var(--sn-ease); }
+.nav button[aria-current="page"] { color: var(--sn-color-text); }
+.nav button[aria-current="page"] > span { background: color-mix(in oklab, var(--sn-color-accent) 22%, transparent); color: var(--sn-color-accent); }
+.nav .ico { width: 22px; height: 22px; }
+
+.ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* Foco visível nos controles do app (os do Sonido usam o anel próprio). */
+:where(button, a, input, select, summary, [tabindex]):not([class*="sn-"]):focus-visible { outline: 2px solid var(--sn-color-accent-2); outline-offset: 2px; }
+
+/* Cabeçalho de cada aba: título grande e uma linha de contexto, sem caixa-alta espaçada. */
+.top { display: flex; justify-content: space-between; align-items: center; gap: var(--sn-space-3); }
+.top h1 { font: 700 1.75rem / 1.15 var(--sn-font); letter-spacing: -0.025em; }
+.top p { margin-top: 2px; color: var(--sn-color-text-dim); font-size: var(--sn-text-sm); }
+.top > :first-child { min-width: 0; }
+
+.sub { color: var(--sn-color-text-dim); font-size: var(--sn-text-xs); line-height: 1.45; }
+.num { font-family: var(--sn-font-mono); font-variant-numeric: tabular-nums; }
+
+/* Banner de rede no topo: aviso discreto que não empurra o conteúdo para fora da tela. */
+.net-banner { margin: 0; border-radius: 0; padding-top: calc(var(--sn-space-2) + env(safe-area-inset-top, 0px)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .nav button, .nav button > span { transition: none; }
+}
+
+/* Toast do Sonido acima da barra inferior (o padrão de 20 px cobria a navegação). */
+.sn-toasts--bottom-center { bottom: calc(72px + var(--app-safe-b)); }

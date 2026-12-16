@@ -3,8 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { applySonidoTheme } from './lib/sonido';
 import './styles/sonido.css';
-import './styles.css';
-import './styles/app.css';
+import './styles/base.css';
 import './styles/components.css';
 import './styles/screens.css';
 

@@ -1,60 +1,85 @@
-.hero { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
-.ring { position: relative; width: 92px; height: 92px; }
-.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.ring circle { fill: none; stroke-width: 8; stroke-linecap: round; }
-.ring .tr { stroke: var(--surface-2); }
-.ring .fg { stroke: var(--accent); transition: stroke-dashoffset 0.4s; }
-.ring b { position: absolute; inset: 0; display: grid; place-items: center; font: 700 1.2rem var(--font-mono); }
-.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.stat { display: grid; gap: 2px; }
-.stat b { font: 700 1.15rem var(--font-mono); font-variant-numeric: tabular-nums; }
-.stat span { font-size: 0.72rem; color: var(--muted); }
-.big { font: 700 1.7rem var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-.big small { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
-.ex { display: grid; grid-template-columns: 56px 1fr; gap: 12px; }
-.tile { width: 56px; height: 56px; border-radius: 12px; background: var(--surface-2); display: grid; place-items: center; color: var(--muted); }
+/* Partes de cada tela. */
+
+/* Hoje: resumo com anel de hábitos e dois números. */
+.hero { display: grid; grid-template-columns: auto 1fr; gap: var(--sn-space-4); align-items: center; }
+.hero.panel { --sn-card-bg: linear-gradient(150deg, var(--sn-gradient-soft), transparent 70%), var(--sn-color-surface); }
+.ring-count { font: 700 1.25rem var(--sn-font-mono); font-variant-numeric: tabular-nums; }
+.meal p:not(.sub) { color: var(--sn-color-text-dim); font-size: var(--sn-text-sm); line-height: 1.5; }
+
+/* Treino: card do exercício com foto, séries e ajuste de carga. */
+.ex { display: grid; grid-template-columns: 56px 1fr; gap: var(--sn-space-3); }
+.ex > :nth-child(n + 3) { grid-column: 1 / -1; }
+.ex h3 { font: 650 var(--sn-text-md) / 1.3 var(--sn-font); }
+.tile {
+  display: grid; place-items: center; width: 56px; height: 56px; overflow: hidden; border-radius: var(--sn-radius-control);
+  background: var(--sn-color-surface-2); color: var(--sn-color-text-dim);
+}
 .tile .ico { width: 28px; height: 28px; }
-.ex h3 { margin: 0; font-size: 0.9rem; }
-.dots { display: flex; gap: 6px; margin-top: 6px; }
-.dots button { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--border); background: none; color: var(--accent-ink); cursor: pointer; display: grid; place-items: center; padding: 0; }
-.dots button.on { background: var(--accent); border-color: var(--accent); }
-.dots .ico { width: 14px; height: 14px; stroke-width: 3; }
-.stepper { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1.5fr 1fr 1fr; gap: 6px; align-items: center; }
-.ex .progress { grid-column: 1 / -1; }
-.stepper b { text-align: center; font: 700 0.95rem var(--font-mono); }
-.chart { width: 100%; height: auto; display: block; }
-.chart text { fill: var(--muted); font: 500 9px var(--font-mono); }
-.chart .grid { stroke: var(--border); stroke-width: 1; }
-.chart .goal { stroke: var(--warn); stroke-dasharray: 3 3; }
-.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-.cal i { aspect-ratio: 1; border-radius: 6px; background: var(--surface-2); display: grid; place-items: center; font: 500 0.6rem var(--font-mono); color: var(--muted); font-style: normal; }
-.cal i.y { background: var(--accent); color: var(--accent-ink); }
-.cal i.t { outline: 2px solid var(--text); outline-offset: 1px; }
-.chat { display: grid; gap: 8px; }
-.b { max-width: 84%; padding: 9px 12px; border-radius: 16px; font-size: 0.86rem; background: var(--surface); border: 1px solid var(--border); }
-.b.me { justify-self: end; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 4px; }
-.b.mk { border-bottom-left-radius: 4px; }
-.wave { display: flex; align-items: center; gap: 3px; height: 28px; }
-.wave i { width: 3px; border-radius: 2px; background: var(--accent); }
-.audio { display: flex; align-items: center; gap: 10px; }
-.audio .play { width: 36px; height: 36px; flex: none; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; }
-.audio .ico { fill: currentColor; stroke: none; }
-.media { width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: linear-gradient(135deg, var(--surface-2), var(--bg)); display: grid; place-items: center; font-size: 2.4rem; }
-.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-.chips button { flex: none; min-height: 36px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: 600 0.78rem var(--font-body); cursor: pointer; }
-.composer { display: grid; gap: 8px; }
-.meal p { margin: 0; font-size: 0.84rem; color: var(--muted); }
-.sw { position: relative; width: 46px; height: 28px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--border); flex: none; padding: 0; cursor: pointer; }
-.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--muted); transition: transform 0.15s; }
-.sw.on { background: var(--accent); border-color: var(--accent); }
-.sw.on::after { transform: translateX(18px); background: var(--accent-ink); }
-.pause { background: color-mix(in srgb, var(--warn) 14%, var(--surface)); border-color: var(--warn); }
-.tile { overflow: hidden; }
 .tile img { width: 100%; height: 100%; object-fit: cover; }
-.scr[data-tab="mika"] { grid-template-rows: minmax(0, 1fr); align-content: stretch; padding-bottom: 8px; overflow: hidden; }
-.mika-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 14px; min-height: 0; }
-.mika-screen .chat { align-content: end; overflow-y: auto; }
-.media { aspect-ratio: auto; max-height: 260px; object-fit: contain; display: block; }
-.audio-bubble audio, .b audio { width: 100%; max-width: 240px; }
-.scr .stat-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 0; }
-.scr .mika-card, .scr .chart-block { margin-bottom: 0; }
+.dots { display: flex; flex-wrap: wrap; gap: var(--sn-space-1-5); margin-top: var(--sn-space-2); }
+.dots button {
+  display: grid; place-items: center; width: var(--sn-hit); height: var(--sn-hit); padding: 0; border-radius: 50%; cursor: pointer;
+  border: 2px solid var(--sn-color-border-control); background: none; color: transparent;
+  font: 600 var(--sn-text-xs) var(--sn-font-mono);
+}
+.dots button span { color: var(--sn-color-text-dim); }
+.dots button[aria-pressed="true"] { background: var(--sn-color-accent); border-color: var(--sn-color-accent); color: var(--sn-color-on-accent); }
+.dots button[aria-pressed="true"] span { display: none; }
+.dots .ico { width: 16px; height: 16px; stroke-width: 3; }
+.dots button:not([aria-pressed="true"]) .ico { display: none; }
+.stepper { display: grid; grid-template-columns: 1fr 1fr 1.4fr 1fr 1fr; gap: var(--sn-space-1-5); align-items: center; }
+.stepper b { text-align: center; font: 700 var(--sn-text-md) var(--sn-font-mono); font-variant-numeric: tabular-nums; }
+.load-history { display: flex; align-items: center; gap: var(--sn-space-3); }
+.spark { width: 120px; height: 32px; flex: none; }
+
+/* Mika: chat que ocupa a altura da tela, com o campo sempre embaixo. */
+.scr[data-tab="mika"] { grid-template-rows: minmax(0, 1fr); align-content: stretch; padding-bottom: var(--sn-space-2); overflow: hidden; }
+.mika-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--sn-space-3); min-height: 0; }
+.chat { display: grid; gap: var(--sn-space-2); align-content: end; overflow-y: auto; overscroll-behavior: contain; padding-block: var(--sn-space-2); }
+.b {
+  max-width: 84%; padding: var(--sn-space-2-5) var(--sn-space-3); border-radius: 18px; font-size: var(--sn-text-sm); line-height: 1.45;
+  background: var(--sn-color-surface); border: 1px solid var(--sn-color-border-soft); overflow-wrap: anywhere;
+}
+.b.me { justify-self: end; background: var(--sn-color-accent); border-color: transparent; color: var(--sn-color-on-accent); border-bottom-right-radius: 6px; }
+.b.mk { border-bottom-left-radius: 6px; }
+.b .sub { margin-top: var(--sn-space-1-5); }
+.b audio { width: 100%; max-width: 240px; }
+.media { display: block; width: 100%; max-height: 260px; object-fit: contain; border-radius: var(--sn-radius-control); background: var(--sn-color-surface-2); }
+.composer { display: grid; gap: var(--sn-space-2); }
+.chips { display: flex; gap: var(--sn-space-1-5); overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; scroll-snap-type: x proximity; }
+.chips button {
+  flex: none; min-height: var(--sn-hit); padding: 0 var(--sn-space-3); border-radius: var(--sn-radius-pill); scroll-snap-align: start;
+  border: 1px solid var(--sn-color-border); background: var(--sn-color-surface); color: var(--sn-color-text);
+  font: 600 var(--sn-text-xs) var(--sn-font); cursor: pointer;
+}
+.chips button:hover { background: var(--sn-color-surface-hover); }
+.avatar {
+  display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%;
+  background: var(--sn-gradient); color: var(--sn-color-on-accent); font-weight: 700;
+}
+
+/* Mika no Hoje e no Progresso: análise com avatar, sem cartão diferente dos outros. */
+.mika-head { display: flex; align-items: center; gap: var(--sn-space-3); }
+.mika-head > div { flex: 1; min-width: 0; }
+.mika-head h2 { font: 650 var(--sn-text-md) / 1.3 var(--sn-font); }
+.mika-msg { font-size: var(--sn-text-md); line-height: 1.55; }
+
+/* Progresso: sono em barras e calendário de treinos. */
+.sleep-bars { display: flex; align-items: flex-end; gap: var(--sn-space-1-5); height: 104px; }
+.sleep-bars button {
+  flex: 1; height: var(--h); min-height: 8px; padding: 0; border: 0; border-radius: 8px 8px 3px 3px; cursor: pointer;
+  background: color-mix(in oklab, var(--sn-color-accent) 70%, transparent);
+}
+.sleep-bars button[aria-pressed="true"] { background: var(--app-water); }
+.workout-calendar { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: var(--sn-space-1-5); }
+.workout-calendar__cell {
+  display: grid; place-items: center; aspect-ratio: 1; border-radius: var(--sn-radius-xs);
+  font: 600 var(--sn-text-xs) var(--sn-font-mono); background: var(--sn-color-surface-2); color: var(--sn-color-text-dim);
+}
+.workout-calendar__cell.is-trained { background: var(--sn-color-accent); color: var(--sn-color-on-accent); }
+
+/* Entrar: cartão centralizado, com respiro no topo. */
+.connect { width: min(100%, 420px); margin: max(var(--sn-space-6), 10vh) auto var(--sn-space-6); }
+.connect-wrap { padding: 0 var(--app-gutter); }
+.connect h1 { font: 700 1.6rem / 1.2 var(--sn-font); letter-spacing: -0.02em; }
+.connect-error { color: var(--sn-color-danger); }

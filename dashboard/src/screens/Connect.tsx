@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Button } from '@juninmd/sonido';
+import { Button, TextField } from '@juninmd/sonido';
+import { Panel } from '../components/ui/Panel';
 import { pollGithubLogin, startGithubLogin, type DeviceStart } from '../api/auth';
 import { api } from '../api/client';
 import { clearConfig, defaultBaseUrl, normalizeBaseUrl, saveConfig } from '../lib/config';
@@ -46,17 +47,17 @@ export function Connect({ onConnected }: { onConnected: () => void }) {
   };
 
   return (
-    <form className="connect card" onSubmit={e => void submit(e)}>
-      <h1>🔥 Queima Buchinho</h1>
+    <Panel as="form" className="connect" aria-label="Entrar" onSubmit={e => void submit(e)}>
+      <h1><span aria-hidden="true">🔥</span> Queima Buchinho</h1>
       <p className="sub">Entre com o GitHub para acessar o seu bot.</p>
-      <label className="field" htmlFor="c-url">URL da API<input id="c-url" value={url} onChange={e => setUrl(e.target.value)} inputMode="url" autoComplete="off" /></label>
+      <TextField label="URL da API" value={url} onChange={e => setUrl(e.target.value)} inputMode="url" autoComplete="off" />
       {device && <p className="sub">Abra <a href={device.verificationUri} target="_blank" rel="noreferrer">{device.verificationUri}</a> e digite o código <strong>{device.userCode}</strong>.</p>}
-      {error && <p className="panel-error" role="alert">{error}</p>}
+      {error && <p className="sub connect-error" role="alert">{error}</p>}
       <Button type="button" variant="primary" loading={busy} disabled={!url.trim()} onClick={() => void githubLogin()}>{device ? 'Aguardando GitHub…' : 'Entrar com GitHub'}</Button>
-      <details><summary>Usar token manual</summary>
-        <label className="field" htmlFor="c-token">Token<input id="c-token" type="password" value={token} onChange={e => setToken(e.target.value)} autoComplete="off" /></label>
+      <details className="details"><summary>Usar token manual</summary>
+        <TextField label="Token" type="password" value={token} onChange={e => setToken(e.target.value)} autoComplete="off" />
         <Button type="submit" variant="secondary" disabled={busy || !token.trim()}>Conectar com token</Button>
       </details>
-    </form>
+    </Panel>
   );
 }

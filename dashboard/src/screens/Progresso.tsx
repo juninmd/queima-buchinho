@@ -13,7 +13,7 @@ export function Progresso() {
   const [view, setView] = useState<View>('weekly');
   return (
     <>
-      <Header eyebrow="Relatório com a Mika" title="Progresso" />
+      <Header subtitle="Relatório com a Mika" title="Progresso" />
       <Seg label="Período" value={view} onChange={setView}
         options={[{ value: 'daily', label: 'Hoje' }, { value: 'weekly', label: '7 dias' }, { value: 'monthly', label: '30 dias' }]} />
       {view === 'daily' ? <DailyPanel /> : <RangePanel range={view} />}

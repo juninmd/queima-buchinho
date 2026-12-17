@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Button } from '@juninmd/sonido';
+import { Button, TextField } from '@juninmd/sonido';
 import { api } from '../api/client';
 import { ApiError } from '../api/http';
 import { useApp } from '../app/AppProvider';
@@ -65,13 +65,13 @@ export function Mika() {
 
   return (
     <div className="mika-screen">
-      <Header eyebrow="Ácida, mas fofa" title="Mika" right={<span className="avatar">M</span>} />
-      <div className="chat" aria-live="polite">{log.map(m => <Bubble key={m.id} m={m} />)}{busy && <div className="b mk">…</div>}<div ref={end} /></div>
+      <Header subtitle="Ácida, mas fofa" title="Mika" right={<span className="avatar" aria-hidden="true">M</span>} />
+      <div className="chat" aria-live="polite">{log.map(m => <Bubble key={m.id} m={m} />)}{busy && <div className="b mk" aria-label="A Mika está digitando">…</div>}<div ref={end} /></div>
       <div className="composer">
-        <div className="chips">{CHIPS.map(([cmd, label]) => <button key={cmd} onClick={() => (cmd.endsWith(' ') ? setText(cmd) : void send.current(cmd))}>{label}</button>)}</div>
+        <div className="chips">{CHIPS.map(([cmd, label]) => <button key={cmd} type="button" onClick={() => (cmd.endsWith(' ') ? setText(cmd) : void send.current(cmd))}>{label}</button>)}</div>
         <form className="ql" onSubmit={submit}>
-          <label htmlFor="msg" hidden>Mensagem para a Mika</label>
-          <input id="msg" value={text} onChange={e => setText(e.target.value)} placeholder="Fala com a Mika ou use /gif termo" autoComplete="off" />
+          <TextField label="Mensagem para a Mika" hideLabel value={text} onChange={e => setText(e.target.value)}
+            placeholder="Fala com a Mika ou use /gif termo" autoComplete="off" enterKeyHint="send" />
           <Button type="submit" size="icon" loading={busy} aria-label="Enviar"><Icon name="send" /></Button>
         </form>
       </div>

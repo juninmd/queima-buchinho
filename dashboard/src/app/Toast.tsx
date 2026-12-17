@@ -22,7 +22,7 @@ function Bridge({ children }: { children: ReactNode }) {
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   return (
-    <SonidoToastProvider>
+    <SonidoToastProvider position="bottom-center">
       <Bridge>{children}</Bridge>
     </SonidoToastProvider>
   );

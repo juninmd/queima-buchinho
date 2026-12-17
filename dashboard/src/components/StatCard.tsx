@@ -20,7 +20,7 @@ interface StatCardProps {
 /** Número do resumo: o valor, o tom e a barra de progresso vêm do Sonido. */
 export function StatCard({ emoji, label, value, hint, trend = 'neutral', progressPct }: StatCardProps) {
   return (
-    <div className="stat-tile">
+    <div className={progressPct === undefined ? 'stat-tile' : 'stat-tile stat-tile--bar'}>
       <StatTile
         label={label}
         value={value}

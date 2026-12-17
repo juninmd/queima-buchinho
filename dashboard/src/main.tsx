@@ -2,9 +2,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { applySonidoTheme } from './lib/sonido';
-import '@juninmd/sonido/styles.css';
-import './styles.css';
-import './styles/app.css';
+import './styles/sonido.css';
+import './styles/base.css';
 import './styles/components.css';
 import './styles/screens.css';
 

@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Button } from '@juninmd/sonido';
+import { Button, Select, Slider } from '@juninmd/sonido';
 import { api } from '../api/client';
 import type { Prefs, PrefsLimits } from '../api/contract';
 import { useApp } from '../app/AppProvider';
 import { useToast } from '../app/Toast';
+import { Panel } from './ui/Panel';
 
-const range = (min: number, max: number): number[] => Array.from({ length: max - min + 1 }, (_, i) => min + i);
 const hh = (h: number): string => `${String(h).padStart(2, '0')}:00`;
+const hours = (min: number, max: number) => Array.from({ length: max - min + 1 }, (_, i) => ({ value: String(min + i), label: hh(min + i) }));
 
 /** Meta de água e janela acordar–dormir: lembretes só valem dentro dela. */
 export function PrefsCard() {
@@ -28,27 +29,18 @@ export function PrefsCard() {
   };
 
   return (
-    <section className="card">
+    <Panel aria-label="Metas e horários">
       <h2>Metas e horários</h2>
-      <label className="prefs-field">
-        <span>Meta de água: <b>{prefs.waterGoalMl} ml</b></span>
-        <input type="range" min={limits.waterGoalMl.min} max={limits.waterGoalMl.max} step={limits.waterGoalMl.step}
-          value={prefs.waterGoalMl} onChange={e => set({ waterGoalMl: Number(e.target.value) })} />
-      </label>
-      <label className="prefs-field">
-        <span>Costumo acordar às</span>
-        <select value={prefs.wakeHour} onChange={e => set({ wakeHour: Number(e.target.value) })}>
-          {range(limits.wakeHour.min, limits.wakeHour.max).map(h => <option key={h} value={h}>{hh(h)}</option>)}
-        </select>
-      </label>
-      <label className="prefs-field">
-        <span>Costumo dormir às</span>
-        <select value={prefs.sleepHour} onChange={e => set({ sleepHour: Number(e.target.value) })}>
-          {range(limits.sleepHour.min, limits.sleepHour.max).map(h => <option key={h} value={h}>{hh(h)}</option>)}
-        </select>
-      </label>
+      <Slider label="Meta de água" min={limits.waterGoalMl.min} max={limits.waterGoalMl.max} step={limits.waterGoalMl.step}
+        format={n => `${n} ml`} value={prefs.waterGoalMl} onChange={v => set({ waterGoalMl: v })} />
+      <div className="stats">
+        <Select label="Costumo acordar às" value={String(prefs.wakeHour)} options={hours(limits.wakeHour.min, limits.wakeHour.max)}
+          onChange={v => set({ wakeHour: Number(v) })} />
+        <Select label="Costumo dormir às" value={String(prefs.sleepHour)} options={hours(limits.sleepHour.min, limits.sleepHour.max)}
+          onChange={v => set({ sleepHour: Number(v) })} />
+      </div>
       <p className="sub">Sem lembrete de água, refeição ou cobrança antes de acordar e depois de dormir. O bom dia das 06:00 e o fechamento das 21:30 seguem fixos.</p>
-      <Button variant="primary" disabled={saving} onClick={() => void save()}>Salvar</Button>
-    </section>
+      <Button variant="primary" loading={saving} onClick={() => void save()}>Salvar metas</Button>
+    </Panel>
   );
 }

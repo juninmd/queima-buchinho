@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button, EmptyState, Skeleton } from '@juninmd/sonido';
 import { api } from '../api/client';
 import type { DashboardAnalysis, DashboardRange } from '../types';
+import { Panel } from './ui/Panel';
 
 export function MikaAnalysis({ range }: { range: DashboardRange }) {
   const [data, setData] = useState<DashboardAnalysis | null>(null);
@@ -20,15 +21,15 @@ export function MikaAnalysis({ range }: { range: DashboardRange }) {
   useEffect(() => { load(false); }, [range]);
 
   return (
-    <section className="mika-card">
-      <div className="mika-card__head">
-        <span className="mika-card__avatar" aria-hidden="true">🐍</span>
+    <Panel aria-label="Análise da Mika">
+      <div className="mika-head">
+        <span className="avatar" aria-hidden="true">M</span>
         <div>
-          <h3>Análise da Mika</h3>
-          <span className="mika-card__hint">{loading ? 'pensando...' : data?.fallback ? 'modo offline' : 'gerado por IA'}</span>
+          <h2>Análise da Mika</h2>
+          <p className="sub">{loading ? 'Pensando…' : data?.fallback ? 'Modo offline' : 'Gerada por IA'}</p>
         </div>
-        <Button className="mika-refresh" size="icon" variant="ghost" onClick={() => load(true)} disabled={loading} aria-label="Gerar nova análise" title="Gerar nova análise">
-          ↻
+        <Button size="icon" variant="ghost" onClick={() => load(true)} disabled={loading} aria-label="Gerar nova análise" title="Gerar nova análise">
+          <span aria-hidden="true">↻</span>
         </Button>
       </div>
 
@@ -38,10 +39,10 @@ export function MikaAnalysis({ range }: { range: DashboardRange }) {
           icon={<span aria-hidden="true">⚠️</span>}
           title="A análise não veio."
           description={`Erro: ${error}`}
-          action={<Button size="sm" variant="secondary" onClick={() => load(true)}>Tentar de novo</Button>}
+          action={<Button variant="secondary" onClick={() => load(true)}>Tentar de novo</Button>}
         />
       )}
-      {!loading && !error && data && <p className="mika-card__message">{data.message}</p>}
-    </section>
+      {!loading && !error && data && <p className="mika-msg">{data.message}</p>}
+    </Panel>
   );
 }

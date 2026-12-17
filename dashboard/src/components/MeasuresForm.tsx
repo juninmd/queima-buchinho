@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react';
-import { Button } from '@juninmd/sonido';
+import { Button, TextField } from '@juninmd/sonido';
 import type { MetricType } from '../api/contract';
 import { useApp } from '../app/AppProvider';
 import { useToast } from '../app/Toast';
 import { METRIC_LIMITS } from '../lib/limits';
 import { parseDecimal, parseInteger } from '../lib/number';
+import { Panel } from './ui/Panel';
 
 const FIELDS: { type: MetricType; label: string; ph: string }[] = [
   { type: 'weight', label: 'Peso (kg)', ph: '82,5' },
@@ -37,17 +38,15 @@ export function MeasuresForm() {
   };
 
   return (
-    <form className="card" onSubmit={e => void submit(e)}>
+    <Panel as="form" aria-label="Registrar medidas" onSubmit={e => void submit(e)}>
       <h2>Registrar medidas</h2>
       <div className="stats">
         {FIELDS.map(f => (
-          <label key={f.type} className="field" htmlFor={`m-${f.type}`}>{f.label}
-            <input id={`m-${f.type}`} inputMode="decimal" placeholder={f.ph} value={values[f.type] ?? ''} autoComplete="off"
-              onChange={e => setValues(v => ({ ...v, [f.type]: e.target.value }))} />
-          </label>
+          <TextField key={f.type} label={f.label} inputMode="decimal" placeholder={f.ph} value={values[f.type] ?? ''} autoComplete="off"
+            onChange={e => setValues(v => ({ ...v, [f.type]: e.target.value }))} />
         ))}
       </div>
       <Button type="submit" variant="primary">Salvar medidas</Button>
-    </form>
+    </Panel>
   );
 }

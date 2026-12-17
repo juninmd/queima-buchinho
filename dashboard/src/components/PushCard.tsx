@@ -1,6 +1,7 @@
 import { Button, Switch } from '@juninmd/sonido';
 import { usePush } from '../app/usePush';
 import type { PushPrefs } from '../api/contract';
+import { Panel } from './ui/Panel';
 
 const ROWS: { key: keyof PushPrefs; label: string; hint: string }[] = [
   { key: 'ficha', label: 'Ficha às 06:00', hint: 'Segunda a sábado, com a provocação da Mika' },
@@ -19,7 +20,7 @@ export function PushCard() {
   const { status, prefs, busy, enable, disable, setPref } = usePush();
   const on = status === 'on';
   return (
-    <section className="card">
+    <Panel aria-label="Lembretes">
       <h2>Lembretes <small>{on ? 'ativos neste aparelho' : 'desligados'}</small></h2>
       {NOTE[status] && <p className="sub">{NOTE[status]}</p>}
       {(status === 'off' || on) && (
@@ -40,6 +41,6 @@ export function PushCard() {
           ))}
         </div>
       )}
-    </section>
+    </Panel>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { EmptyState } from '@juninmd/sonido';
 import { api } from '../api/client';
 import { StatCard } from '../components/StatCard';
 import { MikaAnalysis } from '../components/MikaAnalysis';
@@ -7,6 +8,7 @@ import { WeightChart } from '../components/WeightChart';
 import { WaterChart } from '../components/WaterChart';
 import { HabitsChart } from '../components/HabitsChart';
 import { WorkoutCalendar } from '../components/WorkoutCalendar';
+import { Panel } from '../components/ui/Panel';
 import type { RangeProgress } from '../types';
 
 export function RangePanel({ range }: { range: 'weekly' | 'monthly' }) {
@@ -19,7 +21,7 @@ export function RangePanel({ range }: { range: 'weekly' | 'monthly' }) {
     fetcher().then(setData).catch(e => setError(e.message));
   }, [range]);
 
-  if (error) return <p className="panel-error">Erro: {error}</p>;
+  if (error) return <EmptyState icon={<span aria-hidden="true">📉</span>} title="Não consegui carregar o relatório." description={`Erro: ${error}`} />;
   if (!data) return <Skeleton cards={4} />;
 
   const weightDelta = data.weightStart !== null && data.weightEnd !== null
@@ -29,7 +31,7 @@ export function RangePanel({ range }: { range: 'weekly' | 'monthly' }) {
 
   return (
     <>
-      <section className="stat-grid">
+      <section className="stat-grid" aria-label="Resumo do período">
         <StatCard
           emoji="💪"
           label="Treinos"
@@ -37,7 +39,7 @@ export function RangePanel({ range }: { range: 'weekly' | 'monthly' }) {
           trend={workoutPct >= 70 ? 'good' : workoutPct >= 40 ? 'neutral' : 'bad'}
           progressPct={workoutPct}
         />
-        <StatCard emoji="💧" label="Média de água" value={`${Math.round(data.avgWater)} ml/dia`} trend={data.avgWater >= data.waterGoalMl ? 'good' : data.avgWater >= data.waterGoalMl * 0.6 ? 'neutral' : 'bad'} />
+        <StatCard emoji="💧" label="Média de água" value={`${Math.round(data.avgWater)} ml`} hint="por dia" trend={data.avgWater >= data.waterGoalMl ? 'good' : data.avgWater >= data.waterGoalMl * 0.6 ? 'neutral' : 'bad'} />
         <StatCard
           emoji="📋"
           label="Hábitos"
@@ -57,25 +59,25 @@ export function RangePanel({ range }: { range: 'weekly' | 'monthly' }) {
 
       <MikaAnalysis range={range} />
 
-      <section className="chart-block">
-        <h3>Evolução do peso</h3>
+      <Panel aria-label="Evolução do peso">
+        <h2>Evolução do peso</h2>
         <WeightChart days={data.days} />
-      </section>
+      </Panel>
 
-      <section className="chart-block">
-        <h3>Ingestão de água</h3>
+      <Panel aria-label="Ingestão de água">
+        <h2>Ingestão de água</h2>
         <WaterChart days={data.days} goalMl={data.waterGoalMl} />
-      </section>
+      </Panel>
 
-      <section className="chart-block">
-        <h3>Conclusão de hábitos</h3>
+      <Panel aria-label="Conclusão de hábitos">
+        <h2>Conclusão de hábitos</h2>
         <HabitsChart days={data.days} />
-      </section>
+      </Panel>
 
-      <section className="chart-block">
-        <h3>Treinos no período</h3>
+      <Panel aria-label="Treinos no período">
+        <h2>Treinos no período</h2>
         <WorkoutCalendar days={data.days} />
-      </section>
+      </Panel>
     </>
   );
 }

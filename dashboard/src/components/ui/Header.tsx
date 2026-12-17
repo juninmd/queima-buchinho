@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 
-export function Header({ eyebrow, title, right }: { eyebrow: string; title: string; right?: ReactNode }) {
+/** Título da aba com uma linha de contexto embaixo (dia, contagem) e uma ação opcional à direita. */
+export function Header({ subtitle, title, right }: { subtitle?: string; title: string; right?: ReactNode }) {
   return (
     <header className="top">
-      <div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1></div>
+      <div><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>
       {right}
     </header>
   );

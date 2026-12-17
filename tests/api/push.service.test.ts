@@ -7,7 +7,8 @@ jest.mock('../../src/config/database', () => ({ query: (...a: unknown[]) => mock
 const mockSend = jest.fn();
 jest.mock('web-push', () => ({
   __esModule: true,
-  default: { setVapidDetails: jest.fn(), sendNotification: (...a: unknown[]) => mockSend(...a) },
+  setVapidDetails: jest.fn(),
+  sendNotification: (...a: unknown[]) => mockSend(...a),
 }));
 jest.mock('../../src/features/push/push.service', () => {
   const actual = jest.requireActual('../../src/features/push/push.service');

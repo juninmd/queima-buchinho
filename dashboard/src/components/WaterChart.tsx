@@ -11,7 +11,7 @@ export function WaterChart({ days, goalMl }: { days: DayPoint[]; goalMl: number 
         <CartesianGrid strokeDasharray="3 3" opacity={0.15} vertical={false} />
         <XAxis dataKey="date" fontSize={12} stroke="#64748b" />
         <YAxis fontSize={12} stroke="#64748b" />
-        <Tooltip {...TOOLTIP_STYLE} formatter={(v: number) => [`${v} ml`, 'Água']} />
+        <Tooltip {...TOOLTIP_STYLE} formatter={(v) => [`${v} ml`, 'Água']} />
         <ReferenceLine y={goalMl} stroke="#38bdf8" strokeDasharray="4 4" label={{ value: 'meta', fontSize: 11, fill: '#38bdf8' }} />
         <Bar dataKey="agua" radius={[4, 4, 0, 0]}>
           {data.map((d, i) => (

@@ -14,7 +14,7 @@ export function HabitsChart({ days }: { days: DayPoint[] }) {
         <CartesianGrid strokeDasharray="3 3" opacity={0.15} vertical={false} />
         <XAxis dataKey="date" fontSize={12} stroke="#64748b" />
         <YAxis domain={[0, 100]} fontSize={12} unit="%" stroke="#64748b" />
-        <Tooltip {...TOOLTIP_STYLE} formatter={(v: number) => [`${v}%`, 'Hábitos concluídos']} />
+        <Tooltip {...TOOLTIP_STYLE} formatter={(v) => [`${v}%`, 'Hábitos concluídos']} />
         <Area type="monotone" dataKey="pct" stroke="#a855f7" fill="#a855f733" strokeWidth={2} />
       </AreaChart>
     </ResponsiveContainer>

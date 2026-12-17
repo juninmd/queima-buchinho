@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Button } from '@juninmd/sonido';
+import { Button, TextField } from '@juninmd/sonido';
 import { clearConfig, loadConfig, normalizeBaseUrl, saveConfig } from '../lib/config';
 import { useToast } from '../app/Toast';
+import { Panel } from './ui/Panel';
 
 export function ConnectionCard({ onSignOut }: { onSignOut: () => void }) {
   const toast = useToast();
@@ -17,14 +18,14 @@ export function ConnectionCard({ onSignOut }: { onSignOut: () => void }) {
   };
 
   return (
-    <section className="card">
+    <Panel aria-label="Conexão">
       <h2>Conexão</h2>
-      <label className="field" htmlFor="api-url">URL da API<input id="api-url" value={url} onChange={e => setUrl(e.target.value)} autoComplete="off" /></label>
-      <label className="field" htmlFor="api-token">Token<input id="api-token" type="password" value={token} onChange={e => setToken(e.target.value)} autoComplete="off" /></label>
+      <TextField label="URL da API" value={url} onChange={e => setUrl(e.target.value)} inputMode="url" autoComplete="off" />
+      <TextField label="Token" type="password" value={token} onChange={e => setToken(e.target.value)} autoComplete="off" />
       <div className="btns">
         <Button variant="primary" onClick={save}>Salvar</Button>
         <Button variant="danger" onClick={() => { clearConfig(); onSignOut(); }}>Sair</Button>
       </div>
-    </section>
+    </Panel>
   );
 }

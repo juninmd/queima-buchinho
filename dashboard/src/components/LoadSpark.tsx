@@ -17,8 +17,8 @@ export function LoadSpark({ points, label }: { points: LoadPoint[]; label: strin
   const last = xy[xy.length - 1];
   return (
     <svg className="spark" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
-      <polyline fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round" points={xy.map(p => p.join(',')).join(' ')} />
-      <circle cx={last[0]} cy={last[1]} r="3" fill="var(--accent)" />
+      <polyline className="spark__line" points={xy.map(p => p.join(',')).join(' ')} />
+      <circle className="spark__dot" cx={last[0]} cy={last[1]} r="3" />
     </svg>
   );
 }

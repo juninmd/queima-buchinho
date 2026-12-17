@@ -1,6 +1,7 @@
 import fs from 'fs';
 import http from 'http';
 import path from 'path';
+import { compressedFile, isCompressible, pickEncoding } from './compress';
 
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -12,19 +13,30 @@ const MIME: Record<string, string> = {
 export const getPwaDistDir = (): string =>
   path.resolve(process.env.PWA_DIST_DIR || path.join(process.cwd(), 'dashboard', 'dist'));
 
-const isFile = (p: string): Promise<boolean> =>
-  fs.promises.stat(p).then(s => s.isFile(), () => false);
+const fileStat = (p: string): Promise<fs.Stats | null> =>
+  fs.promises.stat(p).then(s => (s.isFile() ? s : null), () => null);
 
 /** Arquivos com hash em /assets nunca mudam; o resto precisa revalidar (sw.js, manifest, index). */
 const cacheControl = (rel: string): string =>
   rel.startsWith(`assets${path.sep}`) ? 'public, max-age=31536000, immutable' : 'no-cache';
 
-function sendFile(req: http.IncomingMessage, res: http.ServerResponse, file: string, rel: string): void {
-  res.writeHead(200, {
+async function sendFile(req: http.IncomingMessage, res: http.ServerResponse, file: string, stat: fs.Stats, rel: string): Promise<void> {
+  const headers: http.OutgoingHttpHeaders = {
     'Content-Type': MIME[path.extname(file).toLowerCase()] ?? 'application/octet-stream',
     'Cache-Control': cacheControl(rel),
     'X-Content-Type-Options': 'nosniff',
-  });
+  };
+  // JS e CSS do app passam de 300 kB crus; comprimidos chegam ao celular em ~1/4 do tamanho.
+  const compressible = isCompressible(file, stat.size);
+  if (compressible) headers.Vary = 'Accept-Encoding';
+  const encoding = compressible ? pickEncoding(req.headers['accept-encoding']) : null;
+  if (encoding) {
+    const body = await compressedFile(file, stat, encoding);
+    res.writeHead(200, { ...headers, 'Content-Encoding': encoding, 'Content-Length': body.length });
+    res.end(req.method === 'HEAD' ? undefined : body);
+    return;
+  }
+  res.writeHead(200, { ...headers, 'Content-Length': stat.size });
   if (req.method === 'HEAD') return void res.end();
   fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
 }
@@ -37,7 +49,8 @@ export async function servePwa(req: http.IncomingMessage, res: http.ServerRespon
   if (req.method !== 'GET' && req.method !== 'HEAD') return false;
   const root = getPwaDistDir();
   const index = path.join(root, 'index.html');
-  if (!(await isFile(index))) return false;
+  const indexStat = await fileStat(index);
+  if (!indexStat) return false;
 
   let pathname: string;
   try {
@@ -50,12 +63,13 @@ export async function servePwa(req: http.IncomingMessage, res: http.ServerRespon
   const file = path.normalize(path.join(root, pathname));
   if (file !== root && !file.startsWith(root + path.sep)) return false;
 
-  if (await isFile(file)) {
-    sendFile(req, res, file, path.relative(root, file));
+  const stat = await fileStat(file);
+  if (stat) {
+    await sendFile(req, res, file, stat, path.relative(root, file));
     return true;
   }
   // Asset inexistente é 404 de verdade; rota do app (sem extensão) cai no index.html do SPA.
   if (path.extname(pathname)) return false;
-  sendFile(req, res, index, 'index.html');
+  await sendFile(req, res, index, indexStat, 'index.html');
   return true;
 }

@@ -3,7 +3,9 @@ import { AppProvider, useApp } from './app/AppProvider';
 import { ToastProvider, useToast } from './app/Toast';
 import { useNativeBridge } from './app/useNativeBridge';
 import { tabFromHash, type Tab } from './app/tabs';
+import { Button, StatusBanner } from '@juninmd/sonido';
 import { NavBar } from './components/ui/NavBar';
+import { Skeleton } from './components/Skeleton';
 import { Ajustes } from './screens/Ajustes';
 import { Connect } from './screens/Connect';
 import { Habitos } from './screens/Habitos';
@@ -24,20 +26,18 @@ function Screen({ onSignOut }: { onSignOut: () => void }) {
   const stale = online && pending === 0 && error !== null && today !== null;
   return (
     <div className="shell">
-      {(!online || pending > 0) && (
-        <div className="offline" role="status">{online ? `Sincronizando ${pending} ação(ões)…` : `Sem conexão${pending ? ` · ${pending} na fila` : ''}`}</div>
-      )}
-      {stale && (
-        <div className="offline" role="status">
-          Não consegui atualizar · dados salvos de {today.date.split('-').reverse().slice(0, 2).join('/')}{' '}
-          <button className="link" onClick={() => void refresh()}>Tentar de novo</button>
-        </div>
-      )}
+      <StatusBanner className="net-banner" show={!online || pending > 0} tone={online ? 'info' : 'warning'}>
+        {online ? `Sincronizando ${pending} ação(ões)…` : `Sem conexão${pending ? ` · ${pending} na fila` : ''}`}
+      </StatusBanner>
+      <StatusBanner className="net-banner" show={stale} tone="warning"
+        action={<Button size="sm" variant="ghost" onClick={() => void refresh()}>Tentar de novo</Button>}>
+        Não consegui atualizar. Dados salvos de {today?.date.split('-').reverse().slice(0, 2).join('/')}.
+      </StatusBanner>
       <main className="scr" data-tab={tab}>
         {tab === 'hoje' && <Hoje />}
         {tab === 'habitos' && <Habitos />}
         {tab === 'treino' && <Treino />}
-        {tab === 'progresso' && <Suspense fallback={<p className="sub">Carregando…</p>}><Progresso /></Suspense>}
+        {tab === 'progresso' && <Suspense fallback={<Skeleton cards={4} />}><Progresso /></Suspense>}
         {tab === 'mika' && <Mika />}
         {tab === 'ajustes' && <Ajustes onSignOut={onSignOut} />}
       </main>
@@ -62,7 +62,7 @@ export function App() {
     <ToastProvider>
       {configured ? (
         <AppProvider tab={tab} go={go}><Screen onSignOut={() => setConfigured(false)} /></AppProvider>
-      ) : <Connect onConnected={() => setConfigured(true)} />}
+      ) : <div className="connect-wrap"><Connect onConnected={() => setConfigured(true)} /></div>}
     </ToastProvider>
   );
 }

@@ -1,3 +1,12 @@
 # Default gitleaks rules. A path allowlist used to live here for a file that no longer exists.
 [extend]
 useDefault = true
+
+# Alinhado ao ruleset central do base-actions: documentação e fixtures não são
+# credenciais (ex.: chave pública beta do Giphy na spec de design).
+[[allowlists]]
+description = "Documentacao e fixtures"
+paths = [
+  '''(?i)\.(md|mdx|rst|ipynb)$''',
+  '''(?i)(^|/)(tests?|specs?|__tests__|fixtures?|mocks?|examples?|samples?)/''',
+]

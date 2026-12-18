@@ -46,6 +46,18 @@ class RedisService {
     }
   }
 
+  /** SET NX atômico: true só para quem criou o lock; erro libera o job (comportamento anterior). */
+  public async setIfAbsent(key: string, value: string, ttlSeconds: number): Promise<boolean> {
+    if (!this.client) return true;
+    try {
+      const result = await this.client.set(key, value, 'EX', ttlSeconds, 'NX');
+      return result === 'OK';
+    } catch (err) {
+      logger.error('Redis SET NX error:', err);
+      return true;
+    }
+  }
+
   public async del(key: string): Promise<void> {
     if (!this.client) return;
     try {

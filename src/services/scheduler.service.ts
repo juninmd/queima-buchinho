@@ -42,13 +42,13 @@ export class SchedulerService {
 
     private async withLock(lockKey: string, task: () => Promise<void>, ttlSeconds = 600) {
         if (redisService.isConnected()) {
-            const lock = await redisService.get(lockKey);
-            if (lock) {
+            // SET NX atômico: dois processos (bot + cron) não podem passar do GET antes do SET.
+            const acquired = await redisService.setIfAbsent(lockKey, 'locked', ttlSeconds);
+            if (!acquired) {
                 logger.warn(`[Scheduler] Job ${lockKey} já está em execução (Redis). Pulando.`);
                 return;
             }
             try {
-                await redisService.set(lockKey, 'locked', ttlSeconds);
                 await task();
             } catch (error) {
                 logger.error(`[Scheduler] Erro ao executar ${lockKey}:`, error);

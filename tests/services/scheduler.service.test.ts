@@ -356,6 +356,33 @@ describe('SchedulerService', () => {
         });
     });
 
+    describe('withLock no Redis (SET NX atômico)', () => {
+        afterEach(() => { (redisService.isConnected as jest.Mock).mockReset(); });
+
+        it('pula o job quando outro processo já pegou o lock', async () => {
+            (redisService.isConnected as jest.Mock).mockReturnValue(true);
+            (redisService.setIfAbsent as jest.Mock).mockResolvedValue(false);
+
+            await scheduler.closeDay();
+
+            expect(workoutService.checkDailyMessages).not.toHaveBeenCalled();
+            expect(workoutService.logWorkout).not.toHaveBeenCalled();
+            expect(redisService.del).not.toHaveBeenCalled();
+        });
+
+        it('executa e libera o lock quando adquirido', async () => {
+            (redisService.isConnected as jest.Mock).mockReturnValue(true);
+            (redisService.setIfAbsent as jest.Mock).mockResolvedValue(true);
+            (workoutService.checkDailyMessages as jest.Mock).mockResolvedValue({ trained: false });
+
+            await scheduler.closeDay();
+
+            expect(redisService.setIfAbsent).toHaveBeenCalledWith('lock:close_day', 'locked', 600);
+            expect(workoutService.logWorkout).toHaveBeenCalledWith(chatId, false);
+            expect(redisService.del).toHaveBeenCalledWith('lock:close_day');
+        });
+    });
+
     describe('sendGoodMorning', () => {
         afterEach(() => { delete process.env.USER_ID; });
 

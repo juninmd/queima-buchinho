@@ -107,6 +107,24 @@ describe('RedisService', () => {
         consoleSpy.mockRestore();
     });
 
+    it('should acquire lock only when SET NX returns OK', async () => {
+        redisService.connect();
+        mockRedisInstance.set.mockResolvedValue('OK');
+        await expect(redisService.setIfAbsent('lock:job', 'locked', 10)).resolves.toBe(true);
+        expect(mockRedisInstance.set).toHaveBeenCalledWith('lock:job', 'locked', 'EX', 10, 'NX');
+        mockRedisInstance.set.mockResolvedValue(null);
+        await expect(redisService.setIfAbsent('lock:job', 'locked', 10)).resolves.toBe(false);
+    });
+
+    it('should fail open when SET NX errors', async () => {
+        redisService.connect();
+        mockRedisInstance.set.mockRejectedValue(new Error('set nx error'));
+        const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
+        await expect(redisService.setIfAbsent('lock:job', 'locked', 10)).resolves.toBe(true);
+        expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('SET NX error'));
+        consoleSpy.mockRestore();
+    });
+
     it('should delete key', async () => {
         redisService.connect();
         await redisService.del('key');

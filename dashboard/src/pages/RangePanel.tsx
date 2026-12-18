@@ -16,9 +16,14 @@ export function RangePanel({ range }: { range: 'weekly' | 'monthly' }) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let active = true;
     setData(null);
+    setError(null);
     const fetcher = range === 'weekly' ? api.getWeekly : api.getMonthly;
-    fetcher().then(setData).catch(e => setError(e.message));
+    fetcher()
+      .then(d => { if (active) setData(d); })
+      .catch(e => { if (active) setError(e.message); });
+    return () => { active = false; };
   }, [range]);
 
   if (error) return <EmptyState icon={<span aria-hidden="true">📉</span>} title="Não consegui carregar o relatório." description={`Erro: ${error}`} />;

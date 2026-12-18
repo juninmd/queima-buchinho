@@ -35,7 +35,8 @@ export function useToday(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
     void refresh();
-    const id = window.setInterval(() => void refresh(), REFRESH_MS);
+    // Aba em segundo plano não gasta rede/bateria: o refresh imediato acontece no visibilitychange.
+    const id = window.setInterval(() => { if (!document.hidden) void refresh(); }, REFRESH_MS);
     const onVisible = () => { if (document.visibilityState === 'visible') void refresh(); };
     document.addEventListener('visibilitychange', onVisible);
     return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', onVisible); };

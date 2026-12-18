@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, EmptyState, Skeleton } from '@juninmd/sonido';
 import { api } from '../api/client';
 import type { DashboardAnalysis, DashboardRange } from '../types';
@@ -8,17 +8,19 @@ export function MikaAnalysis({ range }: { range: DashboardRange }) {
   const [data, setData] = useState<DashboardAnalysis | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const requestId = useRef(0);
 
   const load = (refresh: boolean) => {
+    const id = ++requestId.current;
     setLoading(true);
     setError(null);
     api.getAnalysis(range, refresh)
-      .then(setData)
-      .catch(e => setError(e.message))
-      .finally(() => setLoading(false));
+      .then(d => { if (id === requestId.current) setData(d); })
+      .catch(e => { if (id === requestId.current) setError(e.message); })
+      .finally(() => { if (id === requestId.current) setLoading(false); });
   };
 
-  useEffect(() => { load(false); }, [range]);
+  useEffect(() => { load(false); return () => { requestId.current++; }; }, [range]);
 
   return (
     <Panel aria-label="Análise da Mika">

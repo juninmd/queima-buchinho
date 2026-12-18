@@ -14,7 +14,7 @@ Ficha de treino às 06:00 (seg a sáb), lembretes que conferem o dia e fechament
 [![Cache: Redis](https://img.shields.io/badge/Cache-Redis-DC382D.svg?logo=redis&logoColor=white)]()
 [![Protocol: Antigravity](https://img.shields.io/badge/Protocol-Antigravity-orange.svg)]()
 
-<sub>TODO(screenshot): tela principal do app PWA (`dashboard/`) como imagem de destaque.</sub>
+<img src="docs/pwa/screenshot-hoje.png" alt="Tela Hoje do app PWA do Queima Buchinho" width="300" />
 
 </div>
 
@@ -34,7 +34,13 @@ Escopo: **um bot de hábitos no Telegram**. O app PWA é opcional e usa a mesma 
 
 ## 🖼️ Tour
 
-> TODO(screenshot): tela principal do app PWA e card da ficha de treino no Telegram. Capturas pendentes: o bot precisa estar rodando com `TELEGRAM_BOT_TOKEN`, Postgres e Redis, com dados fictícios.
+<div align="center">
+  <img src="docs/pwa/screenshot-hoje.png" alt="Tela Hoje: resumo do dia, análise da Mika, água e treino" width="280" />
+  <img src="docs/pwa/screenshot-progresso.png" alt="Tela Progresso: resumo da semana, evolução do peso e gráficos" width="280" />
+</div>
+
+Capturas reais do app PWA (`dashboard/`) com dados fictícios de demonstração. O card da ficha no
+Telegram sai do mesmo contrato de hábitos/treino e aparece na conversa às 06:00 (seg–sáb).
 
 ---
 
@@ -269,8 +275,11 @@ bun run dev                     # bot com hot reload (bun --hot src/index.ts)
 bun run start                   # bot sem hot reload (bun src/index.ts)
 bun run test                    # testes unitários e integrados com Jest
 bun run lint                    # tsc --noEmit: validação de tipagem do TypeScript
-cd dashboard && bun install --frozen-lockfile && bun run build   # PWA em dashboard/dist
+cd dashboard && bun install --frozen-lockfile && bun run lint && bun run test && bun run build   # typecheck, Vitest e PWA em dashboard/dist
 ```
+
+CI: `pwa.yml` roda lint, testes e build do dashboard quando `dashboard/` muda; `lembretes.yml`
+roda typecheck e testes do app de lembretes; `validate.yml` chama a validação base de PR.
 
 ## 🤝 Contribuindo
 

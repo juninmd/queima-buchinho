@@ -21,6 +21,7 @@ env:
 jobs:
   plan:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       release: ${{ steps.p.outputs.release }}
       version: ${{ steps.p.outputs.version }}
@@ -28,7 +29,7 @@ jobs:
       android: ${{ steps.k.outputs.android }}
       release_id: ${{ steps.d.outputs.release_id }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { fetch-depth: 0 }
       - id: p
         run: node lembretes/scripts/plan.mjs
@@ -62,11 +63,12 @@ jobs:
       matrix:
         include: [{ os: ubuntu-latest, args: '' }, { os: windows-latest, args: '' }, { os: macos-latest, args: '--target universal-apple-darwin' }]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     defaults: { run: { working-directory: lembretes } }
     steps:
-      - uses: actions/checkout@v7
-      - uses: oven-sh/setup-bun@v2
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with: { targets: "${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}" }
       - if: matrix.os == 'ubuntu-latest'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
@@ -78,7 +80,7 @@ jobs:
           node -e "require('fs').writeFileSync('src-tauri/tauri.release.conf.json', JSON.stringify({bundle:{createUpdaterArtifacts:true},app:{security:{capabilities:['default','updater']}},plugins:{updater:{pubkey:process.env.PUB,endpoints:['https://github.com/${{ github.repository }}/releases/download/lembretes-latest/latest.json']}}}))"
       - run: bun install
       - run: bun run tauri icon ../dashboard/public/icons/icon-512.png
-      - uses: tauri-apps/tauri-action@v1
+      - uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb # v1
         env:
           GITHUB_TOKEN: ${{ github.token }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -93,13 +95,14 @@ jobs:
     needs: plan
     if: needs.plan.outputs.release == 'true' && needs.plan.outputs.android == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     defaults: { run: { working-directory: lembretes } }
     steps:
-      - uses: actions/checkout@v7
-      - uses: oven-sh/setup-bun@v2
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with: { distribution: temurin, java-version: 21 }
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with: { targets: 'aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android' }
       - run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.0.12077973" "platforms;android-34" "build-tools;34.0.0" >/dev/null
@@ -124,8 +127,9 @@ jobs:
     needs: [plan, desktop, android]
     if: ${{ !cancelled() && needs.desktop.result == 'success' && (needs.android.result == 'success' || needs.android.result == 'skipped') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Verifica latest.json e publica
         env: { TAG: '${{ needs.plan.outputs.tag }}', V: '${{ needs.plan.outputs.version }}', RID: '${{ needs.plan.outputs.release_id }}' }
         run: |

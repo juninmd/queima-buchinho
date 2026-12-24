@@ -2,6 +2,7 @@ import { Badge, Button } from '@juninmd/sonido';
 import { useApp } from '../app/AppProvider';
 import { useInstall } from '../app/useInstall';
 import { flushQueue } from '../api/client';
+import { discardAll } from '../lib/queue';
 import { ConnectionCard } from '../components/ConnectionCard';
 import { PrefsCard } from '../components/PrefsCard';
 import { PauseCard } from '../components/PauseCard';
@@ -11,6 +12,9 @@ import { Panel } from '../components/ui/Panel';
 
 export function Ajustes({ onSignOut }: { onSignOut: () => void }) {
   const { pending, online, refresh, go } = useApp();
+  const discard = () => {
+    if (window.confirm(`Apagar ${pending} registro(s) que ainda não foram enviados?`)) { discardAll(); void refresh(); }
+  };
   const { installed, canPrompt, ios, install } = useInstall();
 
   return (
@@ -31,7 +35,10 @@ export function Ajustes({ onSignOut }: { onSignOut: () => void }) {
       <Panel aria-label="Sincronização">
         <h2>Sincronização <Badge tone={online ? 'success' : 'warning'} dot>{online ? 'online' : 'offline'}</Badge></h2>
         <p className="sub">{pending ? `${pending} ação(ões) aguardando envio.` : 'Tudo sincronizado.'}</p>
-        <Button variant="secondary" disabled={!online} onClick={() => void flushQueue().then(refresh)}>Sincronizar agora</Button>
+        <div className="btns">
+          <Button variant="secondary" disabled={!online} onClick={() => void flushQueue().then(refresh)}>Sincronizar agora</Button>
+          {pending > 0 && <Button variant="danger" onClick={discard}>Descartar</Button>}
+        </div>
       </Panel>
       <ConnectionCard onSignOut={onSignOut} />
     </>

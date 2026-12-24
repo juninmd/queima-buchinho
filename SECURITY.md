@@ -18,5 +18,5 @@ Please include:
 ## Operational Baseline
 
 - Runtime secrets must stay out of git. Commit only examples such as .env.example or .env.template.
-- Dependency updates are tracked by Dependabot where the ecosystem is detected.
-- The Project Health workflow checks for accidentally tracked runtime secret files on every pull request and default-branch push.
+- Automated scans run in `.github/workflows/`: `security.yml` (Gitleaks and TruffleHog over git history), `sast.yml` (Trivy, Semgrep, zizmor), `validate.yml` (secrets in the pull request range) and `comments-scan.yml` (issues, pull requests and comments).
+- The app API requires a Bearer token on every `/api/*` route and only answers allowed origins (`DASHBOARD_CORS_ORIGIN`).

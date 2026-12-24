@@ -3,7 +3,7 @@ import type { Message } from 'node-telegram-bot-api';
 import { getBrasiliaDateString } from '../utils/time';
 import { query } from '../config/database';
 import { logger } from '../utils/logger';
-import { DatabaseError, toError } from '../utils/errors';
+import { DatabaseError, toError, type ReadOptions } from '../utils/errors';
 import { pauseService } from '../features/pause/pause.service';
 
 export class WorkoutService {
@@ -77,7 +77,7 @@ export class WorkoutService {
         }
     }
 
-    public async getStreak(userId: number): Promise<number> {
+    public async getStreak(userId: number, { strict = false }: ReadOptions = {}): Promise<number> {
         try {
             const { rows } = await query(
                 `SELECT brasilia_date FROM workout_logs
@@ -112,7 +112,9 @@ export class WorkoutService {
             }
             return streak;
         } catch (e) {
-            logger.error('Erro ao calcular streak:', new DatabaseError(toError(e).message));
+            const error = new DatabaseError(toError(e).message);
+            logger.error('Erro ao calcular streak:', error);
+            if (strict) throw error;
             return 0;
         }
     }

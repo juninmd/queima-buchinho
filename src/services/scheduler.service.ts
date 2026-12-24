@@ -2,6 +2,7 @@ import TelegramBot from 'node-telegram-bot-api';
 import type { InlineKeyboardButton } from 'node-telegram-bot-api';
 import type { SendMessageOptions } from '../types/telegram';
 import { workoutService } from './workout.service';
+import { readDailyData, RETRY_DELAYS_MS, type DailyData } from './daily-data';
 import { habitsService } from './habits.service';
 import { metricsService } from './metrics.service';
 import { ollamaService } from './ollama.service';
@@ -35,8 +36,12 @@ const WATER_ROW: InlineKeyboardButton[] = [
     { text: '🥤 +500ml', callback_data: 'add_water_500' }
 ];
 
+const DATA_UNAVAILABLE_MSG = '🌙 Não consegui ler seus dados de hoje, Mestre. Nem eu sou cruel a ponto de dar nota no chute: ' +
+    'manda /relatorio daqui a pouco.';
+
 export class SchedulerService {
     private bot: TelegramBot;
+    private readonly retryDelaysMs = RETRY_DELAYS_MS;
     private readonly memoryLocks = new Map<string, ReturnType<typeof setTimeout>>();
     constructor(bot: TelegramBot) { this.bot = bot; }
 
@@ -289,7 +294,12 @@ export class SchedulerService {
             const prefs = await prefsService.get(userId);
             if (!isAwakeAt(prefs, getBrasiliaHour())) return;
             const { start, end } = waterWindow(prefs);
-            const water = await metricsService.getTodaySum(userId, 'water').catch(() => 0);
+            // Sem banco não dá para saber quanto já bebeu: silêncio em vez de cobrar como se fosse 0 ml.
+            const water = await metricsService.getTodaySum(userId, 'water', { strict: true }).catch(() => null);
+            if (water === null) {
+                logger.warn('💧 Água de hoje indisponível. Lembrete pulado.');
+                return;
+            }
             if (!isBehindWaterPace(water, getBrasiliaHour(), prefs.waterGoalMl, start, end)) {
                 logger.info(`💧 Água em dia (${water}ml). Lembrete pulado.`);
                 return;
@@ -311,7 +321,11 @@ export class SchedulerService {
             if (!chatId) return;
 
             if (!(await this.isAwake(this.getUserId() ?? chatId))) return;
-            const status = await habitsService.getStatus(this.getUserId() ?? chatId).catch(() => ({} as Record<string, boolean>));
+            const status = await habitsService.getStatus(this.getUserId() ?? chatId, { strict: true }).catch(() => null);
+            if (!status) {
+                logger.warn(`🍽️ Hábitos de hoje indisponíveis. Lembrete de ${meal} pulado.`);
+                return;
+            }
             if (status[meal]) {
                 logger.info(`🍽️ ${meal} já marcado hoje. Lembrete pulado.`);
                 return;
@@ -399,17 +413,20 @@ export class SchedulerService {
 
             logger.info('🌙 Gerando relatório de fim de dia...');
 
+            let day: DailyData;
+            try {
+                day = await readDailyData(this.bot, userId, this.retryDelaysMs);
+            } catch (error) {
+                logger.error('❌ Fechamento cancelado, dados do dia indisponíveis:', error);
+                await this.bot.sendMessage(chatId, DATA_UNAVAILABLE_MSG);
+                return;
+            }
+            const { status, water, streak, trained } = day;
             const { waterGoalMl } = await prefsService.get(userId);
-            const [status, water, streak, check] = await Promise.all([
-                habitsService.getStatus(userId).catch(() => ({} as Record<string, boolean>)),
-                metricsService.getTodaySum(userId, 'water').catch(() => 0),
-                workoutService.getStreak(userId).catch(() => 0),
-                workoutService.checkDailyMessages(this.bot, userId).catch(() => ({ trained: false }))
-            ]);
 
-            // Fonte única de verdade: reconcilia workout_logs (check.trained) com daily_habits.
+            // Fonte única de verdade: reconcilia workout_logs (trained) com daily_habits.
             // Tudo que é exibido (checklist, linha "Treino", nota) usa o MESMO valor.
-            const reportStatus: Record<string, boolean> = { ...status, treino: (check?.trained ?? false) || !!status['treino'] };
+            const reportStatus: Record<string, boolean> = { ...status, treino: trained || !!status['treino'] };
             const treinoDone = reportStatus['treino'];
             const cardioDone = !!reportStatus['cardio'];
             const total = HABITS.length;

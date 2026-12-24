@@ -2,7 +2,7 @@ import { query } from '../config/database';
 import { getBrasiliaDateString } from '../utils/time';
 import { redisService } from './redis.service';
 import { logger } from '../utils/logger';
-import { DatabaseError, toError } from '../utils/errors';
+import { DatabaseError, toError, type ReadOptions } from '../utils/errors';
 
 export type MetricType = 'water' | 'weight' | 'steps' | 'sleep' | 'height' | 'muscle_mass' | 'body_fat';
 
@@ -51,7 +51,7 @@ export class MetricsService {
         }
     }
 
-    public async getTodaySum(userId: number, type: MetricType): Promise<number> {
+    public async getTodaySum(userId: number, type: MetricType, { strict = false }: ReadOptions = {}): Promise<number> {
         try {
             const today = getBrasiliaDateString();
             const { rows } = await query(
@@ -62,7 +62,9 @@ export class MetricsService {
             );
             return parseFloat(rows[0].total) || 0;
         } catch (e) {
-            logger.error(`Erro ao buscar soma de ${type}:`, new DatabaseError(toError(e).message));
+            const error = new DatabaseError(toError(e).message);
+            logger.error(`Erro ao buscar soma de ${type}:`, error);
+            if (strict) throw error;
             return 0;
         }
     }

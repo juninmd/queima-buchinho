@@ -3,7 +3,7 @@ import { redisService } from './redis.service';
 import { getBrasiliaDateString } from '../utils/time';
 import { HABITS } from '../config/habits';
 import { logger } from '../utils/logger';
-import { DatabaseError, toError } from '../utils/errors';
+import { DatabaseError, toError, type ReadOptions } from '../utils/errors';
 
 const CACHE_TTL = 86400;
 
@@ -16,7 +16,7 @@ export class HabitsService {
     return `habits:${userId}:${date}`;
   }
 
-  public async getStatus(userId: number): Promise<HabitStatus> {
+  public async getStatus(userId: number, { strict = false }: ReadOptions = {}): Promise<HabitStatus> {
     const today = getBrasiliaDateString();
     const cached = await redisService.get(this.cacheKey(userId, today));
     if (cached) return JSON.parse(cached);
@@ -35,7 +35,9 @@ export class HabitsService {
       await redisService.set(this.cacheKey(userId, today), JSON.stringify(status), CACHE_TTL);
       return status;
     } catch (e) {
-      logger.error('Erro ao buscar status dos hábitos:', new DatabaseError(toError(e).message));
+      const error = new DatabaseError(toError(e).message);
+      logger.error('Erro ao buscar status dos hábitos:', error);
+      if (strict) throw error;
       const status: HabitStatus = {};
       HABITS.forEach(h => status[h.key] = false);
       return status;
@@ -86,8 +88,9 @@ export class HabitsService {
     return { completed, total: HABITS.length };
   }
 
+  /** Alimenta a cobrança do dia: falha de banco lança, senão tudo pareceria pendente. */
   public async getUncompletedHabits(userId: number): Promise<string[]> {
-    const status = await this.getStatus(userId);
+    const status = await this.getStatus(userId, { strict: true });
     return HABITS.filter(h => !status[h.key]).map(h => h.key);
   }
 }

@@ -57,13 +57,16 @@ export class HabitsService {
       );
       logger.info(`📋 Hábito ${habitKey} = ${newValue} user=${userId}`);
     } catch (e) {
-      logger.error(`Erro ao alternar hábito ${habitKey}:`, new DatabaseError(toError(e).message));
+      const error = new DatabaseError(toError(e).message);
+      logger.error(`Erro ao alternar hábito ${habitKey}:`, error);
+      throw error;
     }
 
     await redisService.del(this.cacheKey(userId, today));
     return newValue;
   }
 
+  /** Lança se o banco falhar: quem chama não pode confirmar um registro que não foi gravado. */
   public async markHabit(userId: number, habitKey: string, completed: boolean): Promise<void> {
     const today = getBrasiliaDateString();
     try {
@@ -75,7 +78,9 @@ export class HabitsService {
         [userId, today, habitKey, completed, completed ? new Date() : null]
       );
     } catch (e) {
-      logger.error(`Erro ao marcar hábito ${habitKey}:`, new DatabaseError(toError(e).message));
+      const error = new DatabaseError(toError(e).message);
+      logger.error(`Erro ao marcar hábito ${habitKey}:`, error);
+      throw error;
     }
     await redisService.del(this.cacheKey(userId, today));
   }

@@ -23,6 +23,7 @@ export const METRIC_LIMITS = {
 
 export const BOT_MESSAGES = {
     ERROR_GENERIC: 'Erro ao processar sua solicitação.',
+    NOT_SAVED: '⚠️ Não consegui salvar agora. Tente de novo em instantes.',
     METRIC_OUT_OF_RANGE: (label: string, min: number, max: number, unit: string) =>
         `❌ Valor inválido para ${label}. Esperado entre ${min} e ${max}${unit}.`,
 };

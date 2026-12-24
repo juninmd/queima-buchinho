@@ -109,7 +109,12 @@ export async function handleReset(bot: TelegramBot, msg: Message): Promise<void>
     const userId = msg.from?.id || msg.sender_chat?.id;
     if (!userId) return;
 
-    await workoutService.resetWorkout(userId);
+    try {
+        await workoutService.resetWorkout(userId);
+    } catch {
+        await bot.sendMessage(msg.chat.id, BOT_MESSAGES.NOT_SAVED);
+        return;
+    }
     const ctx = getMikaContext();
     await sendMika(bot, msg.chat.id, `${ctx} Diga que o status de treino de hoje foi resetado. Se o horario for tarde, adicione ironia sobre resetar treino tao tarde. Curto, no tom da Mika.`);
 }

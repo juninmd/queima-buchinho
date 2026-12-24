@@ -188,7 +188,8 @@ export class SchedulerService {
             }
 
             logger.info('❌ Usuário não treinou hoje.');
-            workoutService.logWorkout(userId, false);
+            // A falha já está no log; a cobrança sai mesmo assim.
+            try { await workoutService.logWorkout(userId, false); } catch { /* registrada em logWorkout */ }
             const roast = await memeService.getRoastMessage();
             const { train, cardio } = await this.getActionButtons(userId);
             await sendGifMessage(this.bot, chatId, await this.getCardGif('roast'));

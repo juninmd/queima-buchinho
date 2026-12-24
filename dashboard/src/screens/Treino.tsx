@@ -2,9 +2,9 @@ import { Badge, Button, EmptyState } from '@juninmd/sonido';
 import { useApp } from '../app/AppProvider';
 import { ExerciseCard } from '../components/ExerciseCard';
 import { Skeleton } from '../components/Skeleton';
+import { splitMethod } from '../lib/method';
 import { Header } from '../components/ui/Header';
 import { Panel } from '../components/ui/Panel';
-import { splitMethod } from '../lib/method';
 
 export function Treino() {
   const { today, ficha, sets, toggleSet, adjustLoad, finish, loadHistory } = useApp();

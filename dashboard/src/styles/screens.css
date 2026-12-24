@@ -7,9 +7,11 @@
 .meal p:not(.sub) { color: var(--sn-color-text-dim); font-size: var(--sn-text-sm); line-height: 1.5; }
 
 /* Treino: card do exercício com foto, séries e ajuste de carga. */
-.ex { display: grid; grid-template-columns: 56px 1fr; gap: var(--sn-space-3); }
+/* O número liga o cartão ao método: "exercícios 1+2" precisa de um 1 e um 2 na tela. */
+.ex { counter-increment: ex; display: grid; grid-template-columns: 56px 1fr; gap: var(--sn-space-3); }
 .ex > :nth-child(n + 3) { grid-column: 1 / -1; }
 .ex h3 { font: 650 var(--sn-text-md) / 1.3 var(--sn-font); }
+.ex h3::before { content: counter(ex) ". "; color: var(--sn-color-text-dim); font-variant-numeric: tabular-nums; }
 .tile {
   display: grid; place-items: center; width: 56px; height: 56px; overflow: hidden; border-radius: var(--sn-radius-control);
   background: var(--sn-color-surface-2); color: var(--sn-color-text-dim);

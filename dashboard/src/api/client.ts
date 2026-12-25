@@ -2,7 +2,7 @@ import type { DailyProgress, RangeProgress, DashboardAnalysis, DashboardRange } 
 import type {
   AppToday, BodyPoint, BodyType, Diet, LoadHistoryMap, Prefs, PrefsLimits, SleepProgress, FichaState, MediaItem, MetricResult, MetricType, PushConfig, PushPrefs, PushActionResult, QuickLogResult,
 } from './contract';
-import { isRetryable, request } from './http';
+import { isRetryable, keepsQueued, request } from './http';
 import { enqueue, flush, newId, type QueuedCall } from '../lib/queue';
 
 const get = <T,>(path: string, signal?: AbortSignal) => request<T>('GET', path, undefined, { signal });
@@ -22,7 +22,7 @@ async function write<T>(method: string, path: string, body?: unknown, key?: stri
 }
 
 export const flushQueue = () =>
-  flush((c: QueuedCall) => request(c.method, c.path, c.body, { idempotencyKey: c.key }), isRetryable);
+  flush((c: QueuedCall) => request(c.method, c.path, c.body, { idempotencyKey: c.key }), keepsQueued);
 
 export const api = {
   getDaily: () => get<DailyProgress>('/api/dashboard/daily'),

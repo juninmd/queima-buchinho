@@ -53,6 +53,9 @@ export function AppProvider({ tab, go, children }: Props) {
     return () => { window.removeEventListener('online', up); window.removeEventListener('offline', down); };
   }, [sync]);
 
+  // O bot respondeu (refresh a cada minuto) e ainda há itens guardados: tenta de novo sem esperar reabrir o app.
+  useEffect(() => { if (online && pending > 0 && error === null) void sync(); }, [today, online, pending, error, sync]);
+
   const value = useMemo<AppContextValue>(() => ({
     ...actions, ...fichaApi, today, error, online, pending, refresh, tab, mikaDraft,
     go: (t, draft) => { if (draft !== undefined) setMikaDraft(draft); go(t); },

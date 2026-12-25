@@ -16,6 +16,9 @@ export const pendingCount = (): number => load().length;
 export const onPendingChange = (l: Listener): (() => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 export const newId = (): string => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
+/** Saída de emergência para um item que o servidor nunca aceita e trava a fila. */
+export const discardAll = (): void => save([]);
+
 export function enqueue(call: Omit<QueuedCall, 'id'>): QueuedCall {
   const item = { ...call, id: newId() };
   save([...load(), item]);
@@ -23,16 +26,16 @@ export function enqueue(call: Omit<QueuedCall, 'id'>): QueuedCall {
 }
 
 /**
- * Reenvia em ordem. Falha de rede para e mantém o resto; resposta de erro do servidor
- * descarta o item (reenviar não adianta) e segue. Retorna quantos foram entregues.
+ * Reenvia em ordem. Falha passageira (`keep`) para e mantém tudo; recusa definitiva do
+ * servidor descarta o item (reenviar não adianta) e segue. Retorna quantos foram entregues.
  */
-export async function flush(send: Sender, isRetryable: (e: unknown) => boolean): Promise<number> {
+export async function flush(send: Sender, keep: (e: unknown) => boolean): Promise<number> {
   if (flushing) return 0;
   flushing = true;
   let sent = 0;
   try {
     for (let list = load(); list.length > 0; list = load()) {
-      try { await send(list[0]); sent++; } catch (e) { if (isRetryable(e)) break; }
+      try { await send(list[0]); sent++; } catch (e) { if (keep(e)) break; }
       save(load().slice(1));
     }
   } finally { flushing = false; }

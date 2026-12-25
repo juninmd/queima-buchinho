@@ -13,6 +13,7 @@ import { Hoje } from './screens/Hoje';
 import { Mika } from './screens/Mika';
 import { Treino } from './screens/Treino';
 import { loadConfig } from './lib/config';
+import { pendingBanner } from './lib/pendingBanner';
 import { useSonidoTheme } from './lib/sonido';
 
 // Gráficos (recharts) só carregam quando a aba é aberta: o app abre mais leve.
@@ -26,8 +27,8 @@ function Screen({ onSignOut }: { onSignOut: () => void }) {
   const stale = online && pending === 0 && error !== null && today !== null;
   return (
     <div className="shell">
-      <StatusBanner className="net-banner" show={!online || pending > 0} tone={online ? 'info' : 'warning'}>
-        {online ? `Sincronizando ${pending} ação(ões)…` : `Sem conexão${pending ? ` · ${pending} na fila` : ''}`}
+      <StatusBanner className="net-banner" show={!online || pending > 0} tone={online && !error ? 'info' : 'warning'}>
+        {pendingBanner(online, pending, error)}
       </StatusBanner>
       <StatusBanner className="net-banner" show={stale} tone="warning"
         action={<Button size="sm" variant="ghost" onClick={() => void refresh()}>Tentar de novo</Button>}>

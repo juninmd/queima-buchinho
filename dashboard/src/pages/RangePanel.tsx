@@ -9,6 +9,7 @@ import { WaterChart } from '../components/WaterChart';
 import { HabitsChart } from '../components/HabitsChart';
 import { WorkoutCalendar } from '../components/WorkoutCalendar';
 import { Panel } from '../components/ui/Panel';
+import { fmt, fmtDelta, fmtKg } from '../lib/number';
 import type { RangeProgress } from '../types';
 
 export function RangePanel({ range }: { range: 'weekly' | 'monthly' }) {
@@ -44,7 +45,7 @@ export function RangePanel({ range }: { range: 'weekly' | 'monthly' }) {
           trend={workoutPct >= 70 ? 'good' : workoutPct >= 40 ? 'neutral' : 'bad'}
           progressPct={workoutPct}
         />
-        <StatCard emoji="💧" label="Média de água" value={`${Math.round(data.avgWater)} ml`} hint="por dia" trend={data.avgWater >= data.waterGoalMl ? 'good' : data.avgWater >= data.waterGoalMl * 0.6 ? 'neutral' : 'bad'} />
+        <StatCard emoji="💧" label="Média de água" value={`${fmt(data.avgWater)} ml`} hint="por dia" trend={data.avgWater >= data.waterGoalMl ? 'good' : data.avgWater >= data.waterGoalMl * 0.6 ? 'neutral' : 'bad'} />
         <StatCard
           emoji="📋"
           label="Hábitos"
@@ -56,8 +57,8 @@ export function RangePanel({ range }: { range: 'weekly' | 'monthly' }) {
         <StatCard
           emoji="⚖️"
           label="Evolução do peso"
-          value={weightDelta === null ? '—' : `${weightDelta >= 0 ? '+' : ''}${weightDelta.toFixed(1)} kg`}
-          hint={data.weightStart && data.weightEnd ? `${data.weightStart} kg → ${data.weightEnd} kg` : 'sem registros suficientes'}
+          value={weightDelta === null ? '—' : `${fmtDelta(weightDelta)} kg`}
+          hint={data.weightStart && data.weightEnd ? `${fmtKg(data.weightStart)} kg → ${fmtKg(data.weightEnd)} kg` : 'sem registros suficientes'}
           trend={weightDelta === null ? 'neutral' : weightDelta < 0 ? 'good' : weightDelta > 0 ? 'bad' : 'neutral'}
         />
       </section>

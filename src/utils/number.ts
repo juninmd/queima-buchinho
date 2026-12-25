@@ -16,6 +16,9 @@ export function parseIntegerBR(raw: string): number | null {
   return null;
 }
 
+/** 175 -> "175", 14.5 -> "14,5": sem casa decimal quando é inteiro. */
+export const formatNumberBR = (n: number): string => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+
 /** 82.4 -> "82,4"; uma casa decimal fixa, padrão das medidas corporais. */
 export const formatDecimalBR = (n: number): string =>
   n.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });

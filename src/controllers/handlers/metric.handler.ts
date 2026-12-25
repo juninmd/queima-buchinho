@@ -4,7 +4,7 @@ import { metricsService, MetricType } from '../../services/metrics.service';
 import { mikaService } from '../../services/mika.service';
 import { METRIC_LIMITS, BOT_MESSAGES } from '../../config/constants';
 import { replyMika } from '../../utils/telegram';
-import { parseDecimalBR, parseIntegerBR } from '../../utils/number';
+import { formatDecimalBR, formatNumberBR, parseDecimalBR, parseIntegerBR } from '../../utils/number';
 import { showWeightPicker } from '../../features/quick-log/weight-picker';
 
 const USAGE: Partial<Record<MetricType, string>> = {
@@ -47,11 +47,11 @@ export async function handleMetric(
     };
     const label = labels[type] || type;
 
-    let prompt = `A pessoa acabou de registrar ${value}${unit} de ${label}. Comentario curto e sarcastico.`;
+    let prompt = `A pessoa acabou de registrar ${formatNumberBR(value)}${unit} de ${label}. Comentario curto e sarcastico.`;
     if (type === 'weight') {
         const diff = await metricsService.getWeightDiffFromStart(userId);
-        const diffMsg = diff === 0 ? 'peso estavel' : (diff < 0 ? `perdeu ${Math.abs(diff)}kg` : `ganhou ${diff}kg`);
-        prompt = `O Mestre pesou ${value}kg (${diffMsg}). Comente de forma natural, sem coach fitness.`;
+        const diffMsg = diff === 0 ? 'peso estavel' : (diff < 0 ? `perdeu ${formatDecimalBR(-diff)}kg` : `ganhou ${formatDecimalBR(diff)}kg`);
+        prompt = `O Mestre pesou ${formatDecimalBR(value)}kg (${diffMsg}). Comente de forma natural, sem coach fitness.`;
     }
 
     const response = await mikaService.response(prompt);

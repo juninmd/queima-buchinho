@@ -1,3 +1,4 @@
+import { formatDecimalBR } from '../utils/number';
 import { getBrasiliaDateString } from '../utils/time';
 import { logger } from '../utils/logger';
 import { redisService } from './redis.service';
@@ -19,14 +20,14 @@ const TTL_SECONDS: Record<DashboardRange, number> = {
 };
 
 function buildDailyPrompt(d: DailyProgress): string {
-  const weightInfo = d.weight ? `pesou ${d.weight}kg hoje (${d.weightDiff >= 0 ? '+' : ''}${d.weightDiff.toFixed(1)}kg desde o início)` : 'não registrou peso hoje';
+  const weightInfo = d.weight ? `pesou ${formatDecimalBR(d.weight)}kg hoje (${d.weightDiff >= 0 ? '+' : ''}${formatDecimalBR(d.weightDiff)}kg desde o início)` : 'não registrou peso hoje';
   return `Analise o dia do Mestre como sua parceira de treino: água=${d.water}ml, treino=${d.trained ? 'feito' : 'não feito'}, streak=${d.streak} dia(s), hábitos=${d.habitsCompleted}/${d.habitsTotal}, ${weightInfo}. Dá um veredito curto (2-3 frases) sobre o dia, no seu tom de sempre.`;
 }
 
 function buildRangePrompt(range: DashboardRange, r: RangeProgress): string {
   const label = range === 'weekly' ? 'semana' : 'mês';
   const weightInfo = r.weightStart !== null && r.weightEnd !== null
-    ? `peso foi de ${r.weightStart}kg para ${r.weightEnd}kg`
+    ? `peso foi de ${formatDecimalBR(r.weightStart)}kg para ${formatDecimalBR(r.weightEnd)}kg`
     : 'sem registros de peso suficientes';
   return `Analise a ${label} do Mestre como sua parceira de treino: ${r.workoutsTrained}/${r.days.length} treinos, média de água ${Math.round(r.avgWater)}ml/dia, ${r.habitsAvgPct}% de conclusão de hábitos, ${weightInfo}. Dá um balanço honesto (2-4 frases) apontando o que evoluiu e o que precisa melhorar, no seu tom de sempre.`;
 }

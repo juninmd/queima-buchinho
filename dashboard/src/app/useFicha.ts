@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api/client';
 import type { Diet, FichaState, LoadHistoryMap } from '../api/contract';
 import { readJson, writeJson } from '../lib/storage';
+import { fmtKg } from '../lib/number';
 import { useToast } from './Toast';
 import { QUEUED_MSG } from './useActions';
 
@@ -43,7 +44,7 @@ export function useFicha(enabled: boolean, date: string | undefined) {
       const r = await api.adjustLoad(key, delta);
       if (r.queued) toast(QUEUED_MSG);
       else {
-        toast(r.data.record ? `🏆 Novo recorde: ${r.data.loadKg} kg!` : `Carga salva: ${r.data.loadKg} kg. Volta no próximo treino.`);
+        toast(r.data.record ? `🏆 Novo recorde: ${fmtKg(r.data.loadKg)} kg!` : `Carga salva: ${fmtKg(r.data.loadKg)} kg. Volta no próximo treino.`);
         void api.loadHistory().then(h => setLoadHistory(h.history)).catch(() => undefined);
       }
     } catch { toast('Não consegui salvar a carga.'); await refresh(); }

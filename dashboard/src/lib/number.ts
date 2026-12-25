@@ -12,4 +12,11 @@ export function parseInteger(raw: string): number | null {
 }
 
 export const fmt = (n: number): string => Math.round(n).toLocaleString('pt-BR');
+/** Rótulo de eixo: só as casas que o valor tem, até duas. */
+export const fmtDecimal = (n: number): string => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 export const fmtKg = (n: number): string => n.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+/** Variação com sinal: "+0,4", "−1,2"; o que arredonda para zero sai sem sinal. */
+export function fmtDelta(n: number): string {
+  const text = fmtKg(Math.abs(n));
+  return text === '0,0' ? text : `${n > 0 ? '+' : '−'}${text}`;
+}

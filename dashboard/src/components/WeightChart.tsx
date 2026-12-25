@@ -1,6 +1,7 @@
 import { EmptyState } from '@juninmd/sonido';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import type { DayPoint } from '../types';
+import { fmtDecimal, fmtKg } from '../lib/number';
 import { TOOLTIP_STYLE, formatChartDate } from './chartTheme';
 
 export function WeightChart({ days }: { days: DayPoint[] }) {
@@ -23,8 +24,8 @@ export function WeightChart({ days }: { days: DayPoint[] }) {
       <LineChart data={data}>
         <CartesianGrid strokeDasharray="3 3" opacity={0.15} vertical={false} />
         <XAxis dataKey="date" fontSize={12} stroke="#64748b" />
-        <YAxis domain={['dataMin - 1', 'dataMax + 1']} fontSize={12} stroke="#64748b" />
-        <Tooltip {...TOOLTIP_STYLE} formatter={(v) => [`${v} kg`, 'Peso']} />
+        <YAxis domain={['dataMin - 1', 'dataMax + 1']} fontSize={12} stroke="#64748b" tickFormatter={fmtDecimal} />
+        <Tooltip {...TOOLTIP_STYLE} formatter={(v) => [`${fmtKg(Number(v))} kg`, 'Peso']} />
         <Line
           type="monotone"
           dataKey="peso"

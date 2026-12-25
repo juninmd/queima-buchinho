@@ -4,7 +4,7 @@ import { habitsService } from '../../services/habits.service';
 import { workoutService } from '../../services/workout.service';
 import { logger } from '../../utils/logger';
 import { fichaService } from './ficha.service';
-import { loadPickerKeyboard, mainKeyboard, renderFicha, stepperKeyboard } from './render';
+import { formatKg, loadPickerKeyboard, mainKeyboard, renderFicha, stepperKeyboard } from './render';
 import type { Ficha } from './types';
 
 export const FICHA_CALLBACK_PREFIX = 'fx:';
@@ -100,7 +100,7 @@ export class FichaController {
     }
 
     const { loadKg, record } = await fichaService.adjustLoadWithRecord(userId, ex.key, ex.cargaKg, deltaKg);
-    await this.answer(query, `${ex.nome}: ${loadKg} kg${record ? ' 🏆 recorde!' : ''}`);
+    await this.answer(query, `${ex.nome}: ${formatKg(loadKg)}${record ? ' 🏆 recorde!' : ''}`);
 
     const atualizada = await fichaService.buildToday(userId);
     if (!atualizada) return;

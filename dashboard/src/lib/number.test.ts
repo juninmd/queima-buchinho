@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fmtKg, parseDecimal, parseInteger } from './number';
+import { fmtDecimal, fmtDelta, fmtKg, parseDecimal, parseInteger } from './number';
 
 describe('parseDecimal', () => {
   it('aceita vírgula e ponto', () => {
@@ -25,4 +25,23 @@ describe('parseInteger', () => {
 
 describe('fmtKg', () => {
   it('usa uma casa decimal em pt-BR', () => expect(fmtKg(82.5)).toBe('82,5'));
+});
+
+describe('fmtDecimal', () => {
+  it('usa vírgula e omite a casa vazia', () => {
+    expect(fmtDecimal(81.5)).toBe('81,5');
+    expect(fmtDecimal(80)).toBe('80');
+    expect(fmtDecimal(83.05000000000001)).toBe('83,05');
+  });
+});
+
+describe('fmtDelta', () => {
+  it('mostra o sinal e a vírgula', () => {
+    expect(fmtDelta(0.4)).toBe('+0,4');
+    expect(fmtDelta(-3.0999999999999943)).toBe('−3,1');
+  });
+  it('não inventa sinal para variação que arredonda para zero', () => {
+    expect(fmtDelta(0)).toBe('0,0');
+    expect(fmtDelta(-0.04)).toBe('0,0');
+  });
 });

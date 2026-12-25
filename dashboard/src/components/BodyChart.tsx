@@ -4,6 +4,7 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianG
 import { api } from '../api/client';
 import type { BodyPoint, BodyType } from '../api/contract';
 import { Seg } from './ui/Seg';
+import { fmtDecimal, fmtDelta, fmtKg } from '../lib/number';
 import { TOOLTIP_STYLE, formatChartDate } from './chartTheme';
 
 const TYPES: Record<BodyType, { label: string; unit: string }> = {
@@ -37,14 +38,14 @@ export function BodyChart() {
         <EmptyState icon={<span aria-hidden="true">📏</span>} title={`Poucos registros de ${label.toLowerCase()}.`} description="Registre em Medidas para ver a curva." />
       ) : (
         <>
-          <p className="sub" aria-live="polite">{delta === null ? 'Carregando…' : `${delta >= 0 ? '+' : '−'}${Math.abs(delta).toFixed(1).replace('.', ',')} ${unit} no período`}</p>
+          <p className="sub" aria-live="polite">{delta === null ? 'Carregando…' : `${fmtDelta(delta)} ${unit} no período`}</p>
           <ResponsiveContainer width="100%" height={200}>
             <LineChart data={data}>
               <CartesianGrid strokeDasharray="3 3" opacity={0.15} vertical={false} />
               {/* Primeira e última data sempre com rótulo; eixo Y estreito deixa espaço para as datas. */}
               <XAxis dataKey="date" fontSize={12} stroke="#64748b" interval="preserveStartEnd" minTickGap={8} padding={{ left: 8, right: 8 }} />
-              <YAxis domain={['dataMin - 1', 'dataMax + 1']} fontSize={12} stroke="#64748b" width={44} />
-              <Tooltip {...TOOLTIP_STYLE} formatter={(v) => [`${v} ${unit}`, label]} />
+              <YAxis domain={['dataMin - 1', 'dataMax + 1']} fontSize={12} stroke="#64748b" width={44} tickFormatter={fmtDecimal} />
+              <Tooltip {...TOOLTIP_STYLE} formatter={(v) => [`${fmtKg(Number(v))} ${unit}`, label]} />
               <Line type="monotone" dataKey="valor" stroke="#22c55e" strokeWidth={2} dot={{ r: 3, fill: '#22c55e', strokeWidth: 0 }} activeDot={{ r: 5 }} />
             </LineChart>
           </ResponsiveContainer>

@@ -39,6 +39,14 @@ describe('BotController metrics input (pt-BR numbers)', () => {
     expect(metricsService.logMetric).toHaveBeenCalledWith(456, 'weight', 82.5, 'kg');
   });
 
+  it('tells Mika the weight with a comma and without floating point leftovers', async () => {
+    (metricsService.getWeightDiffFromStart as jest.Mock).mockResolvedValue(81.5 - 84.6);
+    await commandHandler({ text: '/peso 81,5', chat: { id: 123 }, from });
+    expect(mikaService.response).toHaveBeenCalledWith(expect.stringContaining('pesou 81,5kg (perdeu 3,1kg)'));
+    await commandHandler({ text: '/altura 175', chat: { id: 123 }, from });
+    expect(mikaService.response).toHaveBeenLastCalledWith(expect.stringContaining('registrar 175cm'));
+  });
+
   it('rejects ambiguous values instead of saving a partial number', async () => {
     await commandHandler({ text: '/peso 82,5kg', chat: { id: 123 }, from });
     await commandHandler({ text: '/gordura 1.234,5', chat: { id: 123 }, from });

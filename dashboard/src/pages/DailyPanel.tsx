@@ -4,6 +4,7 @@ import { api } from '../api/client';
 import { StatCard } from '../components/StatCard';
 import { MikaAnalysis } from '../components/MikaAnalysis';
 import { Skeleton } from '../components/Skeleton';
+import { fmt, fmtDelta, fmtKg } from '../lib/number';
 import type { DailyProgress } from '../types';
 
 export function DailyPanel() {
@@ -27,16 +28,16 @@ export function DailyPanel() {
         <StatCard
           emoji="💧"
           label="Água hoje"
-          value={`${data.water} ml`}
-          hint={`meta: ${data.waterGoalMl} ml`}
+          value={`${fmt(data.water)} ml`}
+          hint={`meta: ${fmt(data.waterGoalMl)} ml`}
           trend={waterPct >= 100 ? 'good' : waterPct >= 50 ? 'neutral' : 'bad'}
           progressPct={waterPct}
         />
         <StatCard
           emoji="⚖️"
           label="Peso"
-          value={data.weight ? `${data.weight} kg` : '—'}
-          hint={data.weight ? `${data.weightDiff >= 0 ? '+' : ''}${data.weightDiff.toFixed(1)} kg desde o início` : 'sem registro hoje'}
+          value={data.weight ? `${fmtKg(data.weight)} kg` : '—'}
+          hint={data.weight ? `${fmtDelta(data.weightDiff)} kg desde o início` : 'sem registro hoje'}
           trend={weightTrend}
         />
         <StatCard emoji="💪" label="Treino hoje" value={data.trained ? 'Feito' : 'Pendente'} trend={data.trained ? 'good' : 'bad'} />

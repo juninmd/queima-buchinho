@@ -70,7 +70,7 @@ describe('FichaController', () => {
     await controller.handle(q('fx:adj:0:2.5'));
 
     expect(fichaService.adjustLoadWithRecord).toHaveBeenCalledWith(7, 'agacho_barra', 30, 2.5);
-    expect(bot.answerCallbackQuery).toHaveBeenCalledWith('cb1', expect.objectContaining({ text: expect.stringContaining('🏆 recorde!') }));
+    expect(bot.answerCallbackQuery).toHaveBeenCalledWith('cb1', expect.objectContaining({ text: expect.stringMatching(/: 32,5 kg 🏆 recorde!$/) }));
     const [texto] = (bot.editMessageText as jest.Mock).mock.calls[0];
     expect(texto).toContain('32,5 kg');
     expect(fichaService.saveSession).toHaveBeenCalled();

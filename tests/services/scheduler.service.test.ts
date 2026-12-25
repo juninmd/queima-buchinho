@@ -125,6 +125,60 @@ describe('SchedulerService', () => {
         });
     });
 
+    describe('when the database cannot be read', () => {
+        const down = () => Promise.reject(new Error('DB down'));
+        const healthyDay = () => {
+            (habitsService.getStatus as jest.Mock).mockResolvedValue({ cardio: true });
+            (metricsService.getTodaySum as jest.Mock).mockResolvedValue(2000);
+            (workoutService.getStreak as jest.Mock).mockResolvedValue(3);
+            (workoutService.checkDailyMessages as jest.Mock).mockResolvedValue({ trained: true });
+        };
+
+        beforeEach(() => {
+            (scheduler as any).retryDelaysMs = [0, 0, 0];
+            (memeService.getWaterReminder as jest.Mock).mockResolvedValue({ message: 'Beba!' });
+            (memeService.getFoodReminder as jest.Mock).mockResolvedValue({ message: 'Coma!' });
+        });
+
+        it('stays quiet instead of nagging about water or a meal', async () => {
+            (metricsService.getTodaySum as jest.Mock).mockImplementation(down);
+            (habitsService.getStatus as jest.Mock).mockImplementation(down);
+
+            await scheduler.sendWaterReminder();
+            await scheduler.sendFoodReminder('almoco');
+
+            expect(mockBot.sendMessage).not.toHaveBeenCalled();
+        });
+
+        it.each([
+            ['habits', () => (habitsService.getStatus as jest.Mock).mockImplementation(down)],
+            ['water', () => (metricsService.getTodaySum as jest.Mock).mockImplementation(down)],
+            ['streak', () => (workoutService.getStreak as jest.Mock).mockImplementation(down)],
+            ['workout', () => (workoutService.checkDailyMessages as jest.Mock).mockImplementation(down)],
+        ])('retries and then says so instead of grading the day without %s', async (_name, breakRead) => {
+            healthyDay();
+            breakRead();
+
+            await scheduler.sendDailyReport();
+
+            expect(workoutService.checkDailyMessages).toHaveBeenCalledTimes(4);
+            expect(mockBot.sendMessage).toHaveBeenCalledTimes(1);
+            expect(mockBot.sendMessage).toHaveBeenCalledWith(chatId, expect.stringContaining('Não consegui ler seus dados'));
+            expect(sendDailyDashboard).not.toHaveBeenCalled();
+        });
+
+        it('sends the real report when the database is back on a retry', async () => {
+            healthyDay();
+            (metricsService.getTodaySum as jest.Mock).mockImplementationOnce(down);
+
+            await scheduler.sendDailyReport();
+
+            const [, report] = mockBot.sendMessage.mock.calls[0];
+            expect(report).toContain('2000ml');
+            expect(report).toContain('Feito ✅');
+        });
+    });
+
     describe('sendMorningReminder', () => {
         it('should send morning reminder', async () => {
             (memeService.getMorningReminder as jest.Mock).mockResolvedValue({ message: 'Good morning!', audioSearchTerm: 'sunny' });

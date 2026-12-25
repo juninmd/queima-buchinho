@@ -16,6 +16,9 @@ export class DatabaseError extends BotError {
   }
 }
 
+/** Leitura `strict`: lança se o banco falhar, em vez de devolver zero/vazio como se fosse o dia real. */
+export interface ReadOptions { strict?: boolean }
+
 export class ExternalServiceError extends BotError {
   constructor(service: string, message: string, context?: Record<string, unknown>) {
     super(`[${service}] ${message}`, 'EXTERNAL_SERVICE_ERROR', context);

@@ -89,3 +89,21 @@
 .connect-wrap { padding: 0 var(--app-gutter); }
 .connect h1 { font: 700 1.6rem / 1.2 var(--sn-font); letter-spacing: -0.02em; }
 .connect-error { color: var(--sn-color-danger); }
+
+/* Descanso entre séries: preso ao pé da ficha, com o fundo esvaziando junto com o tempo. */
+.rest {
+  position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; gap: var(--sn-space-3); overflow: hidden;
+  padding: var(--sn-space-3); border-radius: var(--sn-radius); border: 1px solid color-mix(in oklab, var(--sn-color-accent) 45%, transparent);
+  background: var(--sn-color-surface); box-shadow: 0 -12px 32px -12px color-mix(in oklab, var(--sn-color-bg) 80%, transparent), var(--sn-shadow-card);
+}
+.rest::before {
+  content: ""; position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--left));
+  background: color-mix(in oklab, var(--sn-color-accent) 20%, transparent); transition: transform .25s linear;
+}
+.rest > * { position: relative; }
+.rest__time { min-width: 3.6ch; font: 700 1.75rem / 1 var(--sn-font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+.rest__text { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: var(--sn-text-xs); color: var(--sn-color-text-dim); }
+.rest__text b { font-size: var(--sn-text-sm); color: var(--sn-color-text); }
+.rest__text span { line-height: 1.35; }
+.rest--done { background: color-mix(in oklab, var(--sn-color-accent) 22%, var(--sn-color-surface)); }
+@media (prefers-reduced-motion: reduce) { .rest::before { transition: none; } }

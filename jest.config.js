@@ -17,6 +17,10 @@ module.exports = {
         global: { lines: 70, functions: 70 }
     },
     transform: {
-        '^.+\\.tsx?$': ['ts-jest', { diagnostics: false }]
-    }
+        '^.+\\.tsx?$': ['ts-jest', { diagnostics: false }],
+        // parse5 8 e css-what 8 (overrides de segurança do cheerio) e o entities só existem como ESM.
+        '/node_modules/(parse5|entities|css-what)/.+\\.js$': ['ts-jest', { diagnostics: false, tsconfig: { allowJs: true } }]
+    },
+    // O lookahead aceita o caminho direto (bun) e o do store virtual do pnpm, que o CI usa.
+    transformIgnorePatterns: ['/node_modules/(?!(?:\\.pnpm/[^/]+/node_modules/)?(?:parse5|entities|css-what)/)']
 };

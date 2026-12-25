@@ -128,11 +128,11 @@ describe('WorkoutService', () => {
             );
         });
 
-        it('should handle logWorkout errors gracefully', async () => {
+        it('rejects when the workout was not saved', async () => {
             const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
             mockQuery.mockRejectedValueOnce(new Error('DB Error'));
             
-            await workoutService.logWorkout(123, true);
+            await expect(workoutService.logWorkout(123, true)).rejects.toThrow('DB Error');
             
             expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('salvar treino'));
             consoleSpy.mockRestore();
@@ -151,11 +151,11 @@ describe('WorkoutService', () => {
             );
         });
 
-        it('should handle resetWorkout errors gracefully', async () => {
+        it('rejects when the reset was not saved', async () => {
             const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
             mockQuery.mockRejectedValueOnce(new Error('DB Error'));
             
-            await workoutService.resetWorkout(123);
+            await expect(workoutService.resetWorkout(123)).rejects.toThrow('DB Error');
             
             expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('resetar treino'));
             consoleSpy.mockRestore();

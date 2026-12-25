@@ -192,6 +192,13 @@ describe('BotController', () => {
             expect(bot.sendMessage).toHaveBeenCalledWith(123, 'LLM Mika');
         });
 
+        it('/reset says it was not saved when the database is down', async () => {
+            (workoutService.resetWorkout as jest.Mock).mockRejectedValueOnce(new Error('DB Error'));
+            await commandHandler({ text: '/reset', chat: { id: 123 }, from: { id: 456, first_name: 'User' } });
+            expect(bot.sendMessage).toHaveBeenCalledTimes(1);
+            expect(bot.sendMessage).toHaveBeenCalledWith(123, expect.stringContaining('Não consegui salvar'));
+        });
+
         it('should handle /peso (text only, no audio)', async () => {
             (metricsService.logMetric as jest.Mock).mockResolvedValue(undefined);
             (metricsService.getWeightDiffFromStart as jest.Mock).mockResolvedValue(-2.5);

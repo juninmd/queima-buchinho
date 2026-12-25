@@ -26,6 +26,8 @@ describe('HabitsService', () => {
     beforeEach(() => {
         jest.clearAllMocks();
         (timeUtils.getBrasiliaDateString as jest.Mock).mockReturnValue(today);
+        // clearAllMocks não desfaz o mockRejectedValue de um teste anterior.
+        (query as jest.Mock).mockResolvedValue({ rows: [] });
     });
 
     describe('getStatus', () => {
@@ -99,12 +101,12 @@ describe('HabitsService', () => {
             consoleSpy.mockRestore();
         });
 
-        it('should handle error during toggle', async () => {
+        it('rejects when the toggle was not saved', async () => {
             (redisService.get as jest.Mock).mockResolvedValue(JSON.stringify({ treino: false }));
             (query as jest.Mock).mockRejectedValue(new Error('DB Error'));
             const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
 
-            await habitsService.toggleHabit(userId, 'treino');
+            await expect(habitsService.toggleHabit(userId, 'treino')).rejects.toThrow('DB Error');
 
             expect(consoleSpy).toHaveBeenCalled();
             consoleSpy.mockRestore();
@@ -122,11 +124,11 @@ describe('HabitsService', () => {
             expect(redisService.del).toHaveBeenCalled();
         });
 
-        it('should handle error during markHabit', async () => {
+        it('rejects when the habit was not saved', async () => {
             (query as jest.Mock).mockRejectedValue(new Error('DB Error'));
             const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
 
-            await habitsService.markHabit(userId, 'treino', true);
+            await expect(habitsService.markHabit(userId, 'treino', true)).rejects.toThrow('DB Error');
 
             expect(consoleSpy).toHaveBeenCalled();
             consoleSpy.mockRestore();

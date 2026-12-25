@@ -70,7 +70,7 @@ export class MetricsService {
     }
 
     /** Último valor gravado hoje (ex.: passos acumulados, onde somar registros duplicaria). */
-    public async getTodayLatest(userId: number, type: MetricType): Promise<number> {
+    public async getTodayLatest(userId: number, type: MetricType, { strict = false }: ReadOptions = {}): Promise<number> {
         try {
             const { rows } = await query(
                 `SELECT value FROM user_metrics
@@ -80,12 +80,14 @@ export class MetricsService {
             );
             return rows[0] ? parseFloat(rows[0].value) : 0;
         } catch (e) {
-            logger.error(`Erro ao buscar último valor de hoje de ${type}:`, new DatabaseError(toError(e).message));
+            const error = new DatabaseError(toError(e).message);
+            logger.error(`Erro ao buscar último valor de hoje de ${type}:`, error);
+            if (strict) throw error;
             return 0;
         }
     }
 
-    public async getLatestValue(userId: number, type: MetricType): Promise<number | null> {
+    public async getLatestValue(userId: number, type: MetricType, { strict = false }: ReadOptions = {}): Promise<number | null> {
         try {
             const { rows } = await query(
                 `SELECT value FROM user_metrics 
@@ -95,12 +97,14 @@ export class MetricsService {
             );
             return rows[0] ? parseFloat(rows[0].value) : null;
         } catch (e) {
-            logger.error(`Erro ao buscar último valor de ${type}:`, new DatabaseError(toError(e).message));
+            const error = new DatabaseError(toError(e).message);
+            logger.error(`Erro ao buscar último valor de ${type}:`, error);
+            if (strict) throw error;
             return null;
         }
     }
 
-    public async getDailySummary(userId: number): Promise<DailySummary | null> {
+    public async getDailySummary(userId: number, { strict = false }: ReadOptions = {}): Promise<DailySummary | null> {
         try {
             const today = getBrasiliaDateString();
             // Peso é um valor pontual: vale o ÚLTIMO do dia. Somar (/peso 80 duas vezes = 160kg)
@@ -120,9 +124,9 @@ export class MetricsService {
             rows.forEach((r) => { metrics[r.type] = parseFloat(r.total); });
 
             const [height, muscle, fat] = await Promise.all([
-                this.getLatestValue(userId, 'height'),
-                this.getLatestValue(userId, 'muscle_mass'),
-                this.getLatestValue(userId, 'body_fat')
+                this.getLatestValue(userId, 'height', { strict }),
+                this.getLatestValue(userId, 'muscle_mass', { strict }),
+                this.getLatestValue(userId, 'body_fat', { strict })
             ]);
 
             return {
@@ -133,13 +137,15 @@ export class MetricsService {
                 body_fat: fat
             };
         } catch (e) {
-            logger.error('Erro ao gerar resumo diário:', new DatabaseError(toError(e).message));
+            const error = new DatabaseError(toError(e).message);
+            logger.error('Erro ao gerar resumo diário:', error);
+            if (strict) throw error;
             return null;
         }
     }
 
-    public async getLastWeight(userId: number): Promise<number | null> {
-        return this.getLatestValue(userId, 'weight');
+    public async getLastWeight(userId: number, options?: ReadOptions): Promise<number | null> {
+        return this.getLatestValue(userId, 'weight', options);
     }
     
     public async getWeightDiffFromStart(userId: number): Promise<number> {

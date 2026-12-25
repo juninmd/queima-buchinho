@@ -5,7 +5,7 @@ import { Header } from '../components/ui/Header';
 import { Icon } from '../components/ui/Icon';
 import { Panel } from '../components/ui/Panel';
 import { Seg } from '../components/ui/Seg';
-import { Skeleton } from '../components/Skeleton';
+import { DayUnavailable } from '../components/DayUnavailable';
 import type { HabitCategory } from '../api/contract';
 
 const CATS: Record<HabitCategory, string> = { fitness: 'Fitness', nutrition: 'Nutrição', wellness: 'Bem-estar' };
@@ -15,7 +15,7 @@ export function Habitos() {
   const { today, diet, toggleHabit, resetWorkout } = useApp();
   const [view, setView] = useState<View>('habitos');
   const [confirm, setConfirm] = useState(false);
-  if (!today) return <Skeleton cards={4} />;
+  if (!today) return <DayUnavailable />;
 
   const defs = today.habitDefs;
   const done = defs.filter(h => today.habits[h.key]).length;

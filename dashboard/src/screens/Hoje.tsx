@@ -1,4 +1,4 @@
-import { Button, EmptyState } from '@juninmd/sonido';
+import { Button } from '@juninmd/sonido';
 import { useApp } from '../app/AppProvider';
 import { Header } from '../components/ui/Header';
 import { Icon } from '../components/ui/Icon';
@@ -7,17 +7,12 @@ import { Ring } from '../components/ui/Ring';
 import { MikaAnalysis } from '../components/MikaAnalysis';
 import { WaterCard } from '../components/WaterCard';
 import { QuickLog } from '../components/QuickLog';
-import { Skeleton } from '../components/Skeleton';
+import { DayUnavailable } from '../components/DayUnavailable';
 import { fmtKg } from '../lib/number';
 
 export function Hoje() {
-  const { today, error, go, ficha, diet, toggleHabit, refresh } = useApp();
-  if (!today) {
-    return error ? (
-      <EmptyState icon={<span aria-hidden="true">📡</span>} title="Não consegui carregar o seu dia." description={`Erro: ${error}`}
-        action={<Button variant="primary" onClick={() => void refresh()}>Tentar de novo</Button>} />
-    ) : <Skeleton cards={4} />;
-  }
+  const { today, go, ficha, diet, toggleHabit } = useApp();
+  if (!today) return <DayUnavailable />;
 
   const done = today.habitDefs.filter(h => today.habits[h.key]).length;
   const plan = ficha?.ficha;

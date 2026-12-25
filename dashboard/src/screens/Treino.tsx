@@ -2,6 +2,7 @@ import { Badge, Button, EmptyState } from '@juninmd/sonido';
 import { useApp } from '../app/AppProvider';
 import { ExerciseCard } from '../components/ExerciseCard';
 import { Skeleton } from '../components/Skeleton';
+import { splitMethod } from '../lib/method';
 import { Header } from '../components/ui/Header';
 import { Panel } from '../components/ui/Panel';
 
@@ -18,6 +19,7 @@ export function Treino() {
     );
   }
 
+  const method = splitMethod(plan.metodo);
   const trained = !!today?.trained || ficha.trained;
   const cardioDone = !!today?.cardioDone || ficha.cardioDone;
   const cardio = plan.exercicios[plan.exercicios.length - 1];
@@ -31,9 +33,10 @@ export function Treino() {
         right={<Badge tone={made >= total ? 'success' : 'aqua'} aria-label={`${made} de ${total} séries`}>{made}/{total}</Badge>} />
       <p className="sub">{plan.foco}</p>
       <div className="chips-row">
-        <Badge>{plan.metodo}</Badge><Badge>cárdio depois</Badge>
+        <Badge>{method.name}</Badge><Badge>cárdio depois</Badge>
         {plan.fase && <Badge tone="violet">Semana {plan.fase.semana}/4 · {plan.fase.nome} · bloco {plan.fase.bloco}</Badge>}
       </div>
+      {method.detail && <p className="sub">{method.detail}.</p>}
       {plan.fase && <p className="sub">{plan.fase.dica}</p>}
       {lifts.map(e => (
         <ExerciseCard key={e.key} ex={e} done={sets[e.key] ?? 0} onSet={i => toggleSet(e.key, i)} onLoad={d => void adjustLoad(e.key, d)} progredir={!plan.fase?.deload} history={loadHistory[e.key]} />

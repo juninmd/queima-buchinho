@@ -10,7 +10,7 @@ App instalável (Android, iOS, desktop) que faz tudo o que o bot faz no Telegram
 | `/menu` `/start` `/progresso` | **Hoje** (anel de hábitos, água, treino, próxima refeição) e **Hábitos** |
 | `/agua`, "bebi 500ml" | Cartão de água (+200/+300/+500, desfazer) e campo de registro rápido |
 | `/peso` `/altura` `/passos` `/gordura` `/musculo` | **Progresso › Registrar medidas** (mesmas faixas e recusa de valor ambíguo) |
-| `/ficha`, Treinei, Fiz o cárdio, Ajustar carga | **Treino**: séries marcáveis, carga ±2,5/±5 kg, botões de conclusão |
+| `/ficha`, Treinei, Fiz o cárdio, Ajustar carga | **Treino**: séries marcáveis, carga ±2,5/±5 kg, descanso cronometrado entre séries, botões de conclusão |
 | `/checktreino` `/cardio` `/streak` `/reset` | Hoje, Treino e Hábitos (zerar treino pede confirmação) |
 | `/cardapio` | **Hábitos › Cardápio** (cada refeição marca o hábito) |
 | `/relatorio` `/semana` | **Progresso**: hoje, 7 e 30 dias, gráficos e análise da Mika |

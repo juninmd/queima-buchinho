@@ -2,6 +2,7 @@ import { habitsService } from '../../services/habits.service';
 import { metricsService } from '../../services/metrics.service';
 import { HABIT_MAP } from '../../config/habits';
 import { METRIC_LIMITS } from '../../config/constants';
+import { DatabaseError } from '../../utils/errors';
 import type { PushAction } from './push.types';
 
 /** Botões das notificações nativas. O servidor é a fonte da verdade: o app só manda o `id`. */
@@ -22,7 +23,7 @@ export async function runPushAction(userId: number, action: string): Promise<Act
     const ml = Number(water[1]);
     const limits = METRIC_LIMITS.water;
     if (ml < limits.min || ml > limits.max) return null;
-    await metricsService.logMetric(userId, 'water', ml, limits.unit);
+    if (await metricsService.logMetric(userId, 'water', ml, limits.unit) === null) throw new DatabaseError('água da notificação não gravada');
     const total = await metricsService.getTodaySum(userId, 'water');
     return { ok: true, message: `💧 +${ml}ml registrado. Total hoje: ${total.toLocaleString('pt-BR')}ml` };
   }

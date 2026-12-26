@@ -6,11 +6,13 @@ import { mikaService } from '../services/mika.service';
 import { workoutService } from '../services/workout.service';
 import { mediaService } from '../services/media.service';
 import { HABIT_MAP } from '../config/habits';
+import { BOT_MESSAGES } from '../config/constants';
 import { MenuController } from './menu.controller';
 import { FichaController } from '../features/ficha/ficha.controller';
 import { handlesQuickLogCallback, handleQuickLogCallback } from '../features/quick-log/quick-log.handler';
 import { sendMika, sendGifMessage } from '../utils/telegram';
 import { logger } from '../utils/logger';
+import { DatabaseError } from '../utils/errors';
 import { getMikaContext, getMealTimeComment } from '../utils/time';
 
 export class HabitsController {
@@ -92,6 +94,11 @@ export class HabitsController {
         await this.bot.answerCallbackQuery(query.id).catch(() => {});
       }
     } catch (error: any) {
+      if (error instanceof DatabaseError) {
+        // Já registrado no serviço; o endereço do banco não interessa a quem tocou no botão.
+        await this.bot.answerCallbackQuery(query.id, { text: BOT_MESSAGES.NOT_SAVED, show_alert: true }).catch(() => {});
+        return;
+      }
       logger.error(`❌ [HabitsController] Erro ao processar callback ${data}:`, error);
       const errorMessage = error.message || 'Erro desconhecido';
       
@@ -153,7 +160,10 @@ export class HabitsController {
     query: CallbackQuery, userId: number, chatId: number, messageId?: number
   ) {
     const amount = parseInt(query.data!.replace('add_water_', ''));
-    await metricsService.logMetric(userId, 'water', amount, 'ml');
+    if (await metricsService.logMetric(userId, 'water', amount, 'ml') === null) {
+      await this.bot.answerCallbackQuery(query.id, { text: BOT_MESSAGES.NOT_SAVED, show_alert: true }).catch(() => {});
+      return;
+    }
     const total = await metricsService.getTodaySum(userId, 'water');
 
     await this.bot.answerCallbackQuery(query.id, {

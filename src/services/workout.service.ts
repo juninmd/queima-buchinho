@@ -44,6 +44,7 @@ export class WorkoutService {
         return rows.length > 0;
     }
 
+    /** Lança se o banco falhar: quem chama não pode confirmar um treino que não foi gravado. */
     public async logWorkout(userId: number, trained: boolean, userMessage?: string): Promise<void> {
         try {
             const today = getBrasiliaDateString();
@@ -61,7 +62,9 @@ export class WorkoutService {
             );
             logger.info(`Treino registrado: user=${userId} data=${today} trained=${trained}`);
         } catch (e) {
-            logger.error('Erro ao salvar treino:', new DatabaseError(toError(e).message));
+            const error = new DatabaseError(toError(e).message);
+            logger.error('Erro ao salvar treino:', error);
+            throw error;
         }
     }
 
@@ -73,7 +76,9 @@ export class WorkoutService {
                 [userId, today]
             );
         } catch (e) {
-            logger.error('Erro ao resetar treino:', new DatabaseError(toError(e).message));
+            const error = new DatabaseError(toError(e).message);
+            logger.error('Erro ao resetar treino:', error);
+            throw error;
         }
     }
 

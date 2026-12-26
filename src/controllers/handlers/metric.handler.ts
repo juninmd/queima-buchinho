@@ -37,7 +37,10 @@ export async function handleMetric(
     }
 
     await bot.sendChatAction(chatId, 'typing');
-    await metricsService.logMetric(userId, type, value, unit);
+    if (await metricsService.logMetric(userId, type, value, unit) === null) {
+        await bot.sendMessage(chatId, BOT_MESSAGES.NOT_SAVED);
+        return;
+    }
 
     const labels: Record<string, string> = {
         weight: 'peso',

@@ -27,10 +27,10 @@ export class MyInstantsService {
             const buttons: InstantButton[] = [];
 
             for (const card of selectAll('.instants .instant', page) as Element[]) {
-                const link = selectOne('.instant-link', card) as Element | null;
+                const links = selectAll('.instant-link', card) as Element[];
                 const button = selectOne('button.small-button', card) as Element | null;
-                const title = link ? textContent(link).trim() : '';
-                const path = link?.attribs.href;
+                const title = textContent(links).trim();
+                const path = links[0]?.attribs.href;
                 // Extract partial path from playButton('path')
                 const match = button?.attribs.onclick?.match(/playButton\('(.+)'\)/);
 

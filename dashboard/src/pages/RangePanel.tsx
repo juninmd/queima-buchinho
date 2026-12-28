@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { EmptyState } from '@juninmd/sonido';
+import { Button, EmptyState } from '@juninmd/sonido';
 import { api } from '../api/client';
 import { StatCard } from '../components/StatCard';
 import { MikaAnalysis } from '../components/MikaAnalysis';
@@ -9,10 +9,11 @@ import { WaterChart } from '../components/WaterChart';
 import { HabitsChart } from '../components/HabitsChart';
 import { WorkoutCalendar } from '../components/WorkoutCalendar';
 import { Panel } from '../components/ui/Panel';
+import { loadErrorText } from '../lib/loadError';
 import { fmt, fmtDelta, fmtKg } from '../lib/number';
 import type { RangeProgress } from '../types';
 
-export function RangePanel({ range }: { range: 'weekly' | 'monthly' }) {
+export function RangePanel({ range, onRetry }: { range: 'weekly' | 'monthly'; onRetry: () => void }) {
   const [data, setData] = useState<RangeProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,7 +28,8 @@ export function RangePanel({ range }: { range: 'weekly' | 'monthly' }) {
     return () => { active = false; };
   }, [range]);
 
-  if (error) return <EmptyState icon={<span aria-hidden="true">📉</span>} title="Não consegui carregar o relatório." description={`Erro: ${error}`} />;
+  if (error) return <EmptyState icon={<span aria-hidden="true">📉</span>} title="Não consegui carregar o relatório." description={loadErrorText(error)}
+    action={<Button variant="primary" onClick={onRetry}>Tentar de novo</Button>} />;
   if (!data) return <Skeleton cards={4} />;
 
   const weightDelta = data.weightStart !== null && data.weightEnd !== null

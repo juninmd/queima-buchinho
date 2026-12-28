@@ -4,6 +4,7 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianG
 import { api } from '../api/client';
 import type { BodyPoint, BodyType } from '../api/contract';
 import { Seg } from './ui/Seg';
+import { loadErrorText } from '../lib/loadError';
 import { fmtDecimal, fmtDelta, fmtKg } from '../lib/number';
 import { TOOLTIP_STYLE, formatChartDate } from './chartTheme';
 
@@ -20,9 +21,16 @@ export function BodyChart() {
   const [days, setDays] = useState<Days>('30');
   const [points, setPoints] = useState<BodyPoint[] | null>(null);
 
+  const [error, setError] = useState<string | null>(null);
+
   useEffect(() => {
+    let active = true;
     setPoints(null);
-    api.body(type, Number(days)).then(r => setPoints(r.points)).catch(() => setPoints([]));
+    setError(null);
+    api.body(type, Number(days))
+      .then(r => { if (active) setPoints(r.points); })
+      .catch(e => { if (active) setError(e.message); });
+    return () => { active = false; };
   }, [type, days]);
 
   const { label, unit } = TYPES[type];
@@ -34,7 +42,9 @@ export function BodyChart() {
       <h3>Composição corporal</h3>
       <Seg label="Medida" value={type} onChange={setType} options={(Object.keys(TYPES) as BodyType[]).map(k => ({ value: k, label: TYPES[k].label }))} />
       <Seg label="Período" value={days} onChange={setDays} options={[{ value: '30', label: '30 dias' }, { value: '90', label: '90 dias' }]} />
-      {points && data.length < 2 ? (
+      {error ? (
+        <EmptyState icon={<span aria-hidden="true">📉</span>} title="Não consegui carregar as medidas." description={loadErrorText(error)} />
+      ) : points && data.length < 2 ? (
         <EmptyState icon={<span aria-hidden="true">📏</span>} title={`Poucos registros de ${label.toLowerCase()}.`} description="Registre em Medidas para ver a curva." />
       ) : (
         <>

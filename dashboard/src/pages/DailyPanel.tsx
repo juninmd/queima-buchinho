@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
-import { EmptyState } from '@juninmd/sonido';
+import { Button, EmptyState } from '@juninmd/sonido';
 import { api } from '../api/client';
 import { StatCard } from '../components/StatCard';
 import { MikaAnalysis } from '../components/MikaAnalysis';
 import { Skeleton } from '../components/Skeleton';
+import { loadErrorText } from '../lib/loadError';
 import { fmt, fmtDelta, fmtKg } from '../lib/number';
 import type { DailyProgress } from '../types';
 
-export function DailyPanel() {
+export function DailyPanel({ onRetry }: { onRetry: () => void }) {
   const [data, setData] = useState<DailyProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -15,7 +16,8 @@ export function DailyPanel() {
     api.getDaily().then(setData).catch(e => setError(e.message));
   }, []);
 
-  if (error) return <EmptyState icon={<span aria-hidden="true">📉</span>} title="Não consegui carregar o relatório." description={`Erro: ${error}`} />;
+  if (error) return <EmptyState icon={<span aria-hidden="true">📉</span>} title="Não consegui carregar o relatório." description={loadErrorText(error)}
+    action={<Button variant="primary" onClick={onRetry}>Tentar de novo</Button>} />;
   if (!data) return <Skeleton cards={5} />;
 
   const habitsPct = data.habitsTotal ? Math.round((data.habitsCompleted / data.habitsTotal) * 100) : 0;

@@ -10,7 +10,7 @@ import { getBrasiliaHour, waterTargetAt } from '../../features/reminders/water-p
 import { getBrasiliaDateString, getBrasiliaDayName } from '../../utils/time';
 import { DatabaseError, toError, type ReadOptions } from '../../utils/errors';
 import { logger } from '../../utils/logger';
-import { HttpError } from '../http';
+import { readOr503 } from '../database-read';
 import type { Router } from '../router';
 
 /** Aqui zero significa "não bebeu, não treinou": com o banco fora, é erro, nunca valor neutro. */
@@ -65,13 +65,8 @@ export async function buildToday(userId: number) {
 }
 
 export function todayRoutes(router: Router): void {
-  router.add('GET', '/api/app/today', async ({ userId }) => {
-    try {
-      return await buildToday(userId);
-    } catch (e) {
-      // 503 = tente de novo; o app mantém o último dia salvo em vez de mostrar tudo zerado.
-      if (e instanceof DatabaseError) throw new HttpError(503, 'database_unavailable');
-      throw e;
-    }
+  router.add('GET', '/api/app/today', ({ userId }) => {
+    // Com o 503 o app mantém o último dia salvo em vez de mostrar tudo zerado.
+    return readOr503(buildToday(userId));
   });
 }

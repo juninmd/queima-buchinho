@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, EmptyState, Skeleton } from '@juninmd/sonido';
 import { api } from '../api/client';
+import { loadErrorText } from '../lib/loadError';
 import type { DashboardAnalysis, DashboardRange } from '../types';
 import { Panel } from './ui/Panel';
 
@@ -28,7 +29,7 @@ export function MikaAnalysis({ range }: { range: DashboardRange }) {
         <span className="avatar" aria-hidden="true">M</span>
         <div>
           <h2>Análise da Mika</h2>
-          <p className="sub">{loading ? 'Pensando…' : data?.fallback ? 'Modo offline' : 'Gerada por IA'}</p>
+          <p className="sub">{loading ? 'Pensando…' : error ? 'Sem análise agora' : data?.fallback ? 'Modo offline' : 'Gerada por IA'}</p>
         </div>
         <Button size="icon" variant="ghost" onClick={() => load(true)} disabled={loading} aria-label="Gerar nova análise" title="Gerar nova análise">
           <span aria-hidden="true">↻</span>
@@ -40,7 +41,7 @@ export function MikaAnalysis({ range }: { range: DashboardRange }) {
         <EmptyState
           icon={<span aria-hidden="true">⚠️</span>}
           title="A análise não veio."
-          description={`Erro: ${error}`}
+          description={loadErrorText(error)}
           action={<Button variant="secondary" onClick={() => load(true)}>Tentar de novo</Button>}
         />
       )}

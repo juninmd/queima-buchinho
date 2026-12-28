@@ -1,6 +1,6 @@
 import { query } from '../../config/database';
 import { logger } from '../../utils/logger';
-import { DatabaseError, toError } from '../../utils/errors';
+import { DatabaseError, toError, type ReadOptions } from '../../utils/errors';
 import { averageHours, pairNights, type SleepNight } from './sleep';
 
 export interface SleepProgress { nights: SleepNight[]; avgHours: number | null }
@@ -10,7 +10,7 @@ export class SleepService {
    * Horas dormidas nos últimos `days` dias, a partir da hora em que os hábitos
    * `fui_dormir` e `acordei` foram marcados (`daily_habits.completed_at`).
    */
-  public async getProgress(userId: number, days: number): Promise<SleepProgress> {
+  public async getProgress(userId: number, days: number, { strict = false }: ReadOptions = {}): Promise<SleepProgress> {
     try {
       // 1 dia extra para trás: o "fui dormir" do primeiro dia da janela fica no dia anterior.
       const { rows } = await query<{ habit_key: string; brasilia_date: string; completed_at: Date }>(
@@ -25,7 +25,9 @@ export class SleepService {
       const nights = pairNights(beds, wakes).slice(-days);
       return { nights, avgHours: averageHours(nights) };
     } catch (e) {
-      logger.error('Erro ao calcular o sono:', new DatabaseError(toError(e).message));
+      const error = new DatabaseError(toError(e).message);
+      logger.error('Erro ao calcular o sono:', error);
+      if (strict) throw error;
       return { nights: [], avgHours: null };
     }
   }

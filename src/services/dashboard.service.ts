@@ -2,7 +2,7 @@ import { query } from '../config/database';
 import { getBrasiliaDateString } from '../utils/time';
 import { HABITS } from '../config/habits';
 import { logger } from '../utils/logger';
-import { DatabaseError, toError } from '../utils/errors';
+import { DatabaseError, toError, type ReadOptions } from '../utils/errors';
 import { metricsService } from './metrics.service';
 import { habitsService } from './habits.service';
 import { workoutService } from './workout.service';
@@ -51,14 +51,18 @@ function rangeDates(days: number): string[] {
   return out;
 }
 
+/** Nestes relatórios zero significa "não fez": com o banco fora, é erro, nunca valor neutro. */
+const STRICT: ReadOptions = { strict: true };
+
 export class DashboardService {
   public async getDailyProgress(userId: number): Promise<DailyProgress> {
     const [summary, habits, trained, streak, weightDiff, prefs] = await Promise.all([
-      metricsService.getDailySummary(userId),
-      habitsService.getCompletedCount(userId),
-      workoutService.hasLoggedToday(userId),
-      workoutService.getStreak(userId),
-      metricsService.getWeightDiffFromStart(userId),
+      metricsService.getDailySummary(userId, STRICT),
+      habitsService.getCompletedCount(userId, STRICT),
+      // Única leitura que repassa o erro cru do driver.
+      workoutService.hasLoggedToday(userId).catch((e: unknown): never => { throw new DatabaseError(toError(e).message); }),
+      workoutService.getStreak(userId, STRICT),
+      metricsService.getWeightDiffFromStart(userId, STRICT),
       prefsService.get(userId),
     ]);
 
@@ -75,7 +79,7 @@ export class DashboardService {
     };
   }
 
-  public async getSeries(userId: number, days: number): Promise<DayPoint[]> {
+  public async getSeries(userId: number, days: number, { strict = false }: ReadOptions = {}): Promise<DayPoint[]> {
     try {
       const dates = rangeDates(days);
       const from = dates[0];
@@ -126,13 +130,15 @@ export class DashboardService {
         habitsTotal: HABITS.length,
       }));
     } catch (e) {
-      logger.error('Erro ao gerar série do dashboard:', new DatabaseError(toError(e).message));
+      const error = new DatabaseError(toError(e).message);
+      logger.error('Erro ao gerar série do dashboard:', error);
+      if (strict) throw error;
       return [];
     }
   }
 
   public async getRangeProgress(userId: number, days: number): Promise<RangeProgress> {
-    const [series, prefs] = await Promise.all([this.getSeries(userId, days), prefsService.get(userId)]);
+    const [series, prefs] = await Promise.all([this.getSeries(userId, days, STRICT), prefsService.get(userId)]);
     const withWeight = series.filter(d => d.weight !== null);
     const withWater = series.filter(d => d.water > 0);
     const totalHabitsPct = series.reduce((acc, d) => acc + (d.habitsTotal ? d.habitsCompleted / d.habitsTotal : 0), 0);

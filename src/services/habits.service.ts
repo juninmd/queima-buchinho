@@ -87,8 +87,8 @@ export class HabitsService {
     await redisService.del(this.cacheKey(userId, today));
   }
 
-  public async getCompletedCount(userId: number): Promise<{ completed: number; total: number }> {
-    const status = await this.getStatus(userId);
+  public async getCompletedCount(userId: number, options?: ReadOptions): Promise<{ completed: number; total: number }> {
+    const status = await this.getStatus(userId, options);
     const completed = Object.values(status).filter(Boolean).length;
     return { completed, total: HABITS.length };
   }

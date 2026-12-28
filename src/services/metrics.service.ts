@@ -148,7 +148,7 @@ export class MetricsService {
         return this.getLatestValue(userId, 'weight', options);
     }
     
-    public async getWeightDiffFromStart(userId: number): Promise<number> {
+    public async getWeightDiffFromStart(userId: number, { strict = false }: ReadOptions = {}): Promise<number> {
         try {
             // Primeiro e último peso direto no banco: antes trazia todas as linhas só para ler as pontas.
             const { rows } = await query<{ first: string | null; last: string | null; n: string }>(
@@ -165,7 +165,9 @@ export class MetricsService {
             const lastWeight = parseFloat(r.last);
             return lastWeight - firstWeight;
         } catch (e) {
-            logger.error('Erro ao calcular diferença de peso:', new DatabaseError(toError(e).message));
+            const error = new DatabaseError(toError(e).message);
+            logger.error('Erro ao calcular diferença de peso:', error);
+            if (strict) throw error;
             return 0;
         }
     }

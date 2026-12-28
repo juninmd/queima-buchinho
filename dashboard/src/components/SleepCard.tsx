@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { api } from '../api/client';
 import type { SleepProgress } from '../api/contract';
+import { loadErrorText } from '../lib/loadError';
 import { formatChartDate } from './chartTheme';
 import { Panel } from './ui/Panel';
 
@@ -10,9 +11,11 @@ const MAX_H = 10;
 /** Horas dormidas, calculadas a partir de "Fui dormir" e "Acordei" marcados em Hábitos. */
 export function SleepCard() {
   const [data, setData] = useState<SleepProgress | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
 
-  useEffect(() => { api.sleep(7).then(setData).catch(() => setData({ nights: [], avgHours: null })); }, []);
+  useEffect(() => { api.sleep(7).then(setData).catch(e => setError(e.message)); }, []);
+  if (error) return <Panel aria-label="Sono"><h2>Sono</h2><p className="sub">{loadErrorText(error)}</p></Panel>;
   if (!data) return null;
 
   const night = picked === null ? null : data.nights[picked];

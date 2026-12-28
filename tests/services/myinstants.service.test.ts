@@ -96,4 +96,21 @@ describe('MyInstantsService', () => {
 
         expect(results).toHaveLength(0);
     });
+
+    it('should decode entities and read a badly closed page', async () => {
+        mockedAxios.get.mockResolvedValue({
+            data: `<html><body><div class="instants"><div class="instant">
+                <a href="/instant/a&amp;b/" class="instant-link link-secondary"> P&atilde;o &amp; <b>caf&#233;</b> </a>
+                <button class="small-button" onclick="playButton('/media/sounds/pao.mp3')">
+            </div></body>`
+        });
+
+        const results = await myInstantsService.search('pão');
+
+        expect(results).toEqual([{
+            title: 'Pão & café',
+            url: 'https://www.myinstants.com/instant/a&b/',
+            audioUrl: 'https://www.myinstants.com/media/sounds/pao.mp3'
+        }]);
+    });
 });

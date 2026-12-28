@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Button, TextField } from '@juninmd/sonido';
 import { Panel } from '../components/ui/Panel';
-import { pollGithubLogin, startGithubLogin, type DeviceStart } from '../api/auth';
+import { authMismatch, fetchAuthConfig, pollGithubLogin, startGithubLogin, type DeviceStart } from '../api/auth';
 import { api } from '../api/client';
 import { clearConfig, defaultBaseUrl, normalizeBaseUrl, saveConfig } from '../lib/config';
 
@@ -18,6 +18,8 @@ export function Connect({ onConnected }: { onConnected: () => void }) {
     setError(null);
     const base = normalizeBaseUrl(url);
     try {
+      const mismatch = authMismatch(await fetchAuthConfig(base));
+      if (mismatch) { setError(mismatch); return; }
       const d = await startGithubLogin(base);
       setDevice(d);
       const deadline = Date.now() + d.expiresIn * 1000;

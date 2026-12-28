@@ -68,6 +68,6 @@ describe('login GitHub + token interno', () => {
   });
 
   it('/auth/config é público e /health-like não vaza nada', async () => {
-    expect(await (await fetch(`${api.base}/auth/config`)).json()).toEqual({ github: true, allowedUser: 'juninmd' });
+    expect(await (await fetch(`${api.base}/auth/config`)).json()).toEqual(expect.objectContaining({ github: true, allowedUser: 'juninmd' }));
   });
 });

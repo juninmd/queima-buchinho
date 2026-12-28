@@ -44,13 +44,19 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with: { distribution: temurin, java-version: 21 }
-      - name: Aviso se APP_API_URL não estiver definida
-        if: ${{ vars.APP_API_URL == '' }}
+      - name: Exige APP_API_URL https (a URL do servidor fica fixa no APK da release)
+        env: { URL: '${{ vars.APP_API_URL }}' }
         run: |
-          echo "::warning::Variável APP_API_URL vazia: o app pedirá a URL da API na primeira abertura."
+          [[ "$URL" =~ ^https://[^/[:space:]]+ ]] || { echo "::error::Defina a variável do repositório APP_API_URL com a URL https da API"; exit 1; }
+      - name: Aviso se os parâmetros de login não estiverem definidos
+        if: ${{ vars.APP_GITHUB_CLIENT_ID == '' || vars.APP_GITHUB_ALLOWED_USER == '' }}
+        run: echo "::warning::APP_GITHUB_CLIENT_ID e APP_GITHUB_ALLOWED_USER vazias - o app não confere o OAuth App do servidor."
       - name: Build web + sync Capacitor
         working-directory: dashboard
-        env: { VITE_API_URL: '${{ vars.APP_API_URL }}' }
+        env:
+          VITE_API_URL: ${{ vars.APP_API_URL }}
+          VITE_GITHUB_CLIENT_ID: ${{ vars.APP_GITHUB_CLIENT_ID }}
+          VITE_GITHUB_ALLOWED_USER: ${{ vars.APP_GITHUB_ALLOWED_USER }}
         run: bun install --frozen-lockfile && bun run native:sync
       - name: google-services.json (opcional)
         env: { GOOGLE_SERVICES_JSON: '${{ secrets.GOOGLE_SERVICES_JSON }}' }

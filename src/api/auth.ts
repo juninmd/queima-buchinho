@@ -75,7 +75,8 @@ export async function handleAuth(req: http.IncomingMessage, res: http.ServerResp
   if (!pathname.startsWith('/auth/')) return false;
   try {
     if (pathname === '/auth/config' && req.method === 'GET') {
-      send(res, 200, { github: !!(githubClientId() && secret()), allowedUser: allowedGithubUser() });
+      const github = !!(githubClientId() && secret());
+      send(res, 200, { github, allowedUser: allowedGithubUser(), clientId: github ? githubClientId() : '' });
       return true;
     }
     if (req.method !== 'POST' || !['/auth/github/device', '/auth/github/poll'].includes(pathname)) throw new HttpError(404, 'not_found');

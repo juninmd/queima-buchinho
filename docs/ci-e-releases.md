@@ -30,7 +30,7 @@ localmente conforme acima.
 ## APK Android em releases
 
 Ao criar uma tag `v*` (ou publicar uma release), `.github/workflows/android-release.yml` gera o APK assinado e anexa à release.
-Segredos: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (opcional `ANDROID_KEY_PASSWORD`, `GOOGLE_SERVICES_JSON`). Variável de repo opcional `APP_API_URL` (URL da API embutida no app).
+Segredos: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (opcional `ANDROID_KEY_PASSWORD`, `GOOGLE_SERVICES_JSON`). Variáveis de repo (Settings → Secrets and variables → Actions → Variables): `APP_API_URL` (obrigatória na release, https), `APP_GITHUB_CLIENT_ID` e `APP_GITHUB_ALLOWED_USER` (parâmetros do login GitHub embutidos no app; não são segredos). O app recusa servidor com OAuth App ou usuário diferentes.
 
 ### URL da API embutida no APK
 

@@ -1,5 +1,9 @@
 import axios from 'axios';
-import * as cheerio from 'cheerio';
+import { selectAll, selectOne } from 'css-select';
+import type { Document, Element } from 'domhandler';
+import { textContent } from 'domutils';
+import { parse } from 'parse5';
+import { adapter as treeAdapter } from 'parse5-htmlparser2-tree-adapter';
 import { logger } from '../utils/logger';
 import { ExternalServiceError, toError } from '../utils/errors';
 
@@ -19,26 +23,25 @@ export class MyInstantsService {
         try {
             const searchUrl = `${this.baseUrl}/search/?name=${encodeURIComponent(query)}`;
             const { data } = await axios.get(searchUrl);
-            const $ = cheerio.load(data);
+            const page = parse(String(data), { treeAdapter }) as Document | Element;
             const buttons: InstantButton[] = [];
 
-            $('.instants .instant').each((_, element) => {
-                const title = $(element).find('.instant-link').text().trim();
-                const path = $(element).find('.instant-link').attr('href');
-                const audioShortPath = $(element).find('button.small-button').attr('onclick');
+            for (const card of selectAll('.instants .instant', page) as Element[]) {
+                const links = selectAll('.instant-link', card) as Element[];
+                const button = selectOne('button.small-button', card) as Element | null;
+                const title = textContent(links).trim();
+                const path = links[0]?.attribs.href;
+                // Extract partial path from playButton('path')
+                const match = button?.attribs.onclick?.match(/playButton\('(.+)'\)/);
 
-                if (title && path && audioShortPath) {
-                    // Extract partial path from playButton('path')
-                    const match = audioShortPath.match(/playButton\('(.+)'\)/);
-                    if (match) {
-                        buttons.push({
-                            title,
-                            url: `${this.baseUrl}${path}`,
-                            audioUrl: `${this.baseUrl}${match[1]}`
-                        });
-                    }
+                if (title && path && match) {
+                    buttons.push({
+                        title,
+                        url: `${this.baseUrl}${path}`,
+                        audioUrl: `${this.baseUrl}${match[1]}`
+                    });
                 }
-            });
+            }
 
             return buttons.slice(0, 5);
         } catch (e) {

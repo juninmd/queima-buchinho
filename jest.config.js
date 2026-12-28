@@ -18,9 +18,9 @@ module.exports = {
     },
     transform: {
         '^.+\\.tsx?$': ['ts-jest', { diagnostics: false }],
-        // parse5 8 e css-what 8 (overrides de segurança do cheerio) e o entities só existem como ESM.
-        '/node_modules/(parse5|entities|css-what)/.+\\.js$': ['ts-jest', { diagnostics: false, tsconfig: { allowJs: true } }]
+        // O leitor de HTML do MyInstants (parse5, css-select, domutils e o que eles usam) só existe como ESM.
+        '/node_modules/(parse5|parse5-htmlparser2-tree-adapter|entities|css-select|css-what|nth-check|boolbase|domutils|domhandler|domelementtype|dom-serializer)/.+\\.js$': ['ts-jest', { diagnostics: false, tsconfig: { allowJs: true } }]
     },
     // O lookahead aceita o caminho direto (bun) e o do store virtual do pnpm, que o CI usa.
-    transformIgnorePatterns: ['/node_modules/(?!(?:\\.pnpm/[^/]+/node_modules/)?(?:parse5|entities|css-what)/)']
+    transformIgnorePatterns: ['/node_modules/(?!(?:\\.pnpm/[^/]+/node_modules/)?(?:parse5|parse5-htmlparser2-tree-adapter|entities|css-select|css-what|nth-check|boolbase|domutils|domhandler|domelementtype|dom-serializer)/)']
 };

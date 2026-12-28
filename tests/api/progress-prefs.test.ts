@@ -29,7 +29,7 @@ describe('rotas de progresso e preferências', () => {
 
   it('sono: devolve as noites e aceita só 7, 30 ou 90 dias', async () => {
     expect((await api.call('GET', '/api/dashboard/sleep')).json.avgHours).toBe(7.5);
-    expect(sleepService.getProgress).toHaveBeenCalledWith(7, 7);
+    expect(sleepService.getProgress).toHaveBeenCalledWith(7, 7, { strict: true });
     expect((await api.call('GET', '/api/dashboard/sleep?days=30')).status).toBe(200);
     expect((await api.call('GET', '/api/dashboard/sleep?days=5')).status).toBe(400);
   });
@@ -37,7 +37,7 @@ describe('rotas de progresso e preferências', () => {
   it('composição: série por tipo, com 30 dias por padrão', async () => {
     const res = await api.call('GET', '/api/dashboard/body?type=body_fat');
     expect(res.json).toEqual({ type: 'body_fat', points: [{ date: '2026-09-21', value: 14.5 }] });
-    expect(bodySeriesService.getSeries).toHaveBeenCalledWith(7, 'body_fat', 30);
+    expect(bodySeriesService.getSeries).toHaveBeenCalledWith(7, 'body_fat', 30, { strict: true });
     expect((await api.call('GET', '/api/dashboard/body?type=height')).status).toBe(400);
     expect((await api.call('GET', '/api/dashboard/body')).status).toBe(400);
   });

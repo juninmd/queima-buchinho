@@ -1,7 +1,7 @@
 import { query } from '../../config/database';
 import { getBrasiliaDateString } from '../../utils/time';
 import { logger } from '../../utils/logger';
-import { DatabaseError, toError } from '../../utils/errors';
+import { DatabaseError, toError, type ReadOptions } from '../../utils/errors';
 
 export const BODY_TYPES = ['body_fat', 'muscle_mass', 'weight'] as const;
 export type BodyType = (typeof BODY_TYPES)[number];
@@ -9,7 +9,7 @@ export interface BodyPoint { date: string; value: number }
 
 export class BodySeriesService {
   /** Último valor de cada dia no período (medida pontual: não soma). */
-  public async getSeries(userId: number, type: BodyType, days: number): Promise<BodyPoint[]> {
+  public async getSeries(userId: number, type: BodyType, days: number, { strict = false }: ReadOptions = {}): Promise<BodyPoint[]> {
     try {
       const from = new Date(`${getBrasiliaDateString()}T12:00:00-03:00`);
       from.setDate(from.getDate() - (days - 1));
@@ -22,7 +22,9 @@ export class BodySeriesService {
       );
       return rows.map(r => ({ date: r.brasilia_date, value: parseFloat(r.value) }));
     } catch (e) {
-      logger.error(`Erro ao ler a série de ${type}:`, new DatabaseError(toError(e).message));
+      const error = new DatabaseError(toError(e).message);
+      logger.error(`Erro ao ler a série de ${type}:`, error);
+      if (strict) throw error;
       return [];
     }
   }

@@ -9,6 +9,7 @@ import { WaterChart } from '../components/WaterChart';
 import { HabitsChart } from '../components/HabitsChart';
 import { WorkoutCalendar } from '../components/WorkoutCalendar';
 import { Panel } from '../components/ui/Panel';
+import { loadErrorText } from '../lib/loadError';
 import { fmt, fmtDelta, fmtKg } from '../lib/number';
 import type { RangeProgress } from '../types';
 
@@ -27,7 +28,7 @@ export function RangePanel({ range }: { range: 'weekly' | 'monthly' }) {
     return () => { active = false; };
   }, [range]);
 
-  if (error) return <EmptyState icon={<span aria-hidden="true">📉</span>} title="Não consegui carregar o relatório." description={`Erro: ${error}`} />;
+  if (error) return <EmptyState icon={<span aria-hidden="true">📉</span>} title="Não consegui carregar o relatório." description={loadErrorText(error)} />;
   if (!data) return <Skeleton cards={4} />;
 
   const weightDelta = data.weightStart !== null && data.weightEnd !== null
